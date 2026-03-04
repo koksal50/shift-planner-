@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>shift.plan</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f0f13;--surface:#1a1a22;--border:#2a2a38;
+  --accent:#00e5a0;--accent2:#ff6b6b;--accent3:#ffd166;--accent4:#74b9ff;
+  --text:#e8e8f0;--muted:#666680;
+  --off:#1f1f1f;--off-t:#555;--bh:#2a2a1a;--bh-t:#ffd166;
+  --leave:#3a1a1a;--leave-t:#ff6b6b;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;min-height:100vh;overflow-x:auto;}
+@media(max-width:900px){
+  .rpanel{display:none!important;}
+  .hdr-r .btn-s[onclick*="clrWeek"]{display:none;}
+  .hdr-r .btn-s[onclick*="showOnboarding"]{display:none;}
+  .hdr-r .btn-warn{display:none;}
+}
+@media(max-width:768px){
+  header{padding:6px 10px;gap:3px;position:fixed;top:0;left:0;right:0;z-index:200;}
+  .hdr-r{display:none!important;}
+  .logo{font-size:15px;}
+  body{padding-top:44px!important;padding-bottom:65px!important;}
+  .main{height:auto;min-height:calc(100vh - 44px);flex-direction:column;overflow:visible;}
+  .sidebar{display:none!important;}
+  .rpanel{display:none!important;}
+  .sarea{padding:6px;overflow-x:auto;flex:none;width:100%;}
+  .twrap{min-width:560px;}
+  .swrap{display:none;}
+  .mwrap{display:none;}
+}
+header{padding:11px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100;flex-wrap:wrap;gap:6px;}
+.logo{font-family:'Syne',sans-serif;font-size:18px;font-weight:800;}
+.logo span{color:var(--accent);}
+.hdr-r{display:flex;gap:5px;align-items:center;flex-wrap:wrap;}
+.week-nav{display:flex;align-items:center;gap:5px;}
+.wnb{background:var(--surface);border:1px solid var(--border);color:var(--text);width:26px;height:26px;border-radius:5px;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.wnb:hover{border-color:var(--accent);color:var(--accent);}
+.wlbl{color:var(--accent);font-size:10px;font-weight:500;min-width:140px;text-align:center;}
+.btn{padding:5px 11px;border-radius:6px;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;font-weight:500;transition:all .15s;white-space:nowrap;}
+.btn-p{background:var(--accent);color:#000;}.btn-p:hover{opacity:.85;}
+.btn-s{background:var(--surface);color:var(--text);border:1px solid var(--border);}.btn-s:hover{border-color:var(--accent);color:var(--accent);}
+.btn-warn{background:var(--surface);color:var(--accent2);border:1px solid var(--accent2)33;}
+.btn-warn:hover{border-color:var(--accent2);}
+.lang-switcher{display:flex;gap:2px;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:2px;}
+.lang-btn{background:none;border:none;cursor:pointer;font-size:15px;width:26px;height:26px;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .15s;filter:grayscale(.6);opacity:.6;}
+.lang-btn:hover,.lang-btn.active{filter:grayscale(0);opacity:1;background:var(--border);}
+.main{display:flex;height:calc(100vh - 53px);}
+/* SIDEBAR */
+.sidebar{width:270px;min-width:270px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden;}
+.tabs{display:flex;border-bottom:1px solid var(--border);}
+.tab{flex:1;padding:8px 2px;background:none;border:none;color:var(--muted);cursor:pointer;font-family:'DM Mono',monospace;font-size:9px;font-weight:500;border-bottom:2px solid transparent;transition:all .15s;}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);}
+.tc{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.tc.on{display:flex;}
+.ss{padding:11px;border-bottom:1px solid var(--border);}
+.stitle{font-family:'Syne',sans-serif;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+/* EMPLOYEES */
+.elist{flex:1;overflow-y:auto;padding:6px;}
+.elist::-webkit-scrollbar,.shift-list::-webkit-scrollbar,.ltab-scroll::-webkit-scrollbar{width:3px;}
+.elist::-webkit-scrollbar-thumb,.shift-list::-webkit-scrollbar-thumb,.ltab-scroll::-webkit-scrollbar-thumb{background:var(--border);}
+.ecard{background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:7px 9px;margin-bottom:4px;display:flex;align-items:center;justify-content:space-between;transition:all .15s;}
+.ecard:hover{border-color:var(--accent)33;}
+.einfo{flex:1;min-width:0;}
+.ename{font-size:11px;font-weight:500;}
+.erole{font-size:8px;color:var(--muted);margin-top:1px;}
+.etags{display:flex;gap:2px;margin-top:3px;flex-wrap:wrap;}
+.etag{padding:1px 5px;border-radius:3px;font-size:7px;font-weight:500;}
+.ebtns{display:flex;gap:2px;flex-shrink:0;}
+.ib{width:22px;height:22px;border-radius:4px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;background:transparent;color:var(--muted);transition:all .15s;}
+.ib:hover{background:var(--surface);}
+.ib.del:hover{color:var(--accent2);}
+.aform{padding:9px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:5px;}
+.ei{background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-family:'DM Mono',monospace;font-size:10px;width:100%;}
+.ei:focus{outline:none;border-color:var(--accent);}
+.ei::placeholder{color:var(--muted);}
+/* SHIFTS */
+.shift-list{flex:1;overflow-y:auto;padding:6px;}
+.shift-card{border-radius:7px;border:1px solid var(--border);padding:8px 9px;margin-bottom:5px;background:var(--bg);}
+.sc-top{display:flex;align-items:center;gap:6px;margin-bottom:6px;}
+.sc-color{width:10px;height:10px;border-radius:50%;flex-shrink:0;cursor:pointer;}
+.sc-name-inp{flex:1;background:transparent;border:none;color:var(--text);font-family:'DM Mono',monospace;font-size:11px;font-weight:500;outline:none;}
+.sc-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;padding:0 2px;}
+.sc-del:hover{color:var(--accent2);}
+.sc-inp{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:3px 5px;border-radius:4px;font-family:'DM Mono',monospace;font-size:9px;width:100%;}
+.sc-inp:focus{outline:none;border-color:var(--accent);}
+.sc-lbl{font-size:8px;color:var(--muted);margin-bottom:2px;}
+.add-shift-btn{width:calc(100% - 12px);margin:6px;padding:6px;background:transparent;border:1px dashed var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;transition:all .15s;}
+.add-shift-btn:hover{border-color:var(--accent);color:var(--accent);}
+/* LEAVE */
+.ltab-scroll{flex:1;overflow-y:auto;}
+.lsel{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:6px 8px;border-radius:6px;font-family:'DM Mono',monospace;font-size:10px;margin-bottom:7px;}
+.lsel:focus{outline:none;border-color:var(--accent);}
+.cal-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;}
+.cal-month{font-size:10px;color:var(--accent);font-weight:500;}
+.cal-nb{background:none;border:1px solid var(--border);color:var(--muted);width:20px;height:20px;border-radius:3px;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;}
+.cal-nb:hover{border-color:var(--accent);color:var(--accent);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;}
+.cal-dh{text-align:center;font-size:7px;color:var(--muted);padding:2px 0;}
+.cday{aspect-ratio:1;border-radius:3px;border:1px solid var(--border);background:var(--bg);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:8px;transition:all .15s;}
+.cday:hover{border-color:var(--accent4);}
+.cday.leave{background:var(--leave);border-color:var(--accent2)55;color:var(--accent2);font-weight:700;}
+.cday.other{opacity:.2;cursor:default;pointer-events:none;}
+.cday.today{border-color:var(--accent);color:var(--accent);}
+.litem{background:var(--leave);border:1px solid var(--accent2)33;border-radius:4px;padding:4px 8px;display:flex;align-items:center;justify-content:space-between;font-size:9px;color:var(--leave-t);margin-bottom:2px;}
+.lrm{background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;}
+.lrm:hover{color:var(--accent2);}
+/* TABLE */
+.sarea{flex:1;overflow:auto;padding:14px;}
+.sarea::-webkit-scrollbar{height:4px;width:4px;}
+.sarea::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+.twrap{min-width:780px;}
+.st{width:100%;border-collapse:separate;border-spacing:0;border-radius:9px;overflow:hidden;border:1px solid var(--border);}
+.st th{background:var(--surface);padding:7px 4px;text-align:center;font-size:8px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--border);border-right:1px solid var(--border);white-space:nowrap;}
+.st th:first-child{text-align:left;padding-left:11px;width:130px;}
+.st th:last-child{min-width:60px;border-right:none;}
+.st th.today-col{color:var(--accent);}
+.st td{padding:2px;border-bottom:1px solid var(--border)22;border-right:1px solid var(--border)22;vertical-align:middle;}
+.st td:first-child{background:var(--surface);padding:4px 11px;font-size:9px;white-space:nowrap;border-right:1px solid var(--border);position:sticky;left:0;z-index:2;}
+.st td:last-child{background:var(--surface);border-right:none;text-align:center;padding:3px 5px;}
+.st tr:last-child td{border-bottom:none;}
+.cb{width:100%;padding:3px 2px;border-radius:5px;border:1px solid transparent;cursor:pointer;font-family:'DM Mono',monospace;font-size:9px;text-align:center;transition:all .12s;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.3;}
+.cb:hover{filter:brightness(1.2);transform:scale(1.02);}
+.cb-off{background:var(--off);color:var(--off-t);border-color:#33333344;}
+.cb-bh{background:var(--bh);color:var(--bh-t);border-color:var(--bh-t)22;}
+.cb-lv{background:var(--leave);color:var(--leave-t);border-color:var(--accent2)22;}
+.cb-nd{background:#1a1414;color:#2a1a1a;border:1px dashed #2a1a1a;cursor:not-allowed;}
+.cb-em{background:transparent;color:var(--border);border:1px dashed var(--border);}
+.stime{font-size:7px;opacity:.7;}
+/* SWAP HIGHLIGHT */
+.cb.swap-sel{outline:2px solid var(--accent3);outline-offset:2px;transform:scale(1.04)!important;}
+/* HOURS */
+.hrs-cell{display:flex;flex-direction:column;align-items:center;gap:1px;}
+.hrs-num{font-size:11px;font-weight:500;}
+.hrs-bar-wrap{width:38px;height:3px;background:var(--border);border-radius:2px;overflow:hidden;}
+.hrs-bar{height:100%;border-radius:2px;transition:width .3s;}
+.hrs-tgt{font-size:7px;color:var(--muted);}
+/* SUMMARY */
+.swrap{margin-top:10px;}
+.sumt{width:100%;border-collapse:separate;border-spacing:0;border-radius:9px;overflow:hidden;border:1px solid var(--border);}
+.sumt th{background:var(--surface);padding:6px 4px;text-align:center;font-size:8px;color:var(--muted);border-bottom:1px solid var(--border);border-right:1px solid var(--border);}
+.sumt th:first-child{text-align:left;padding-left:11px;width:130px;}
+.sumt th:last-child{border-right:none;}
+.sumt td{padding:4px 4px;text-align:center;font-size:10px;font-weight:500;border-right:1px solid var(--border)22;}
+.sumt td:first-child{background:var(--surface);padding-left:11px;font-size:8px;color:var(--muted);text-align:left;border-right:1px solid var(--border);}
+.sumt td:last-child{border-right:none;}
+.ok{color:var(--accent);}.low{color:var(--accent2);}
+/* PAYROLL */
+.mwrap{margin-top:10px;}
+.muht{width:100%;border-collapse:separate;border-spacing:0;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.muht th{background:var(--surface);padding:5px 7px;text-align:center;font-size:8px;color:var(--muted);border-bottom:1px solid var(--border);border-right:1px solid var(--border);}
+.muht th:first-child{text-align:left;padding-left:11px;width:130px;}
+.muht th:last-child{border-right:none;}
+.muht td{padding:4px 7px;text-align:center;font-size:10px;border-right:1px solid var(--border)22;border-bottom:1px solid var(--border)22;}
+.muht td:first-child{background:var(--surface);padding-left:11px;font-size:9px;text-align:left;border-right:1px solid var(--border);}
+.muht td:last-child{border-right:none;}
+.muht tr:last-child td{border-top:1px solid var(--border);font-weight:600;background:#ffffff08;border-bottom:none;}
+/* MODALS */
+.ov{display:none;position:fixed;inset:0;background:#000c;z-index:1000;align-items:center;justify-content:center;}
+.ov.on{display:flex;}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;width:320px;box-shadow:0 20px 60px #000c;max-height:90vh;overflow-y:auto;}
+.modal::-webkit-scrollbar{width:3px;}
+.modal::-webkit-scrollbar-thumb{background:var(--border);}
+.modal h3{font-family:'Syne',sans-serif;font-size:13px;margin-bottom:4px;}
+.msub{font-size:9px;color:var(--muted);margin-bottom:14px;}
+.modal-save{width:100%;padding:8px;background:var(--accent);border:none;color:#000;border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:11px;font-weight:600;margin-bottom:6px;}
+.modal-save:hover{opacity:.85;}
+.mcancel{width:100%;padding:7px;background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:6px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;}
+.mcancel:hover{color:var(--text);}
+.pclr{width:100%;padding:7px;background:transparent;border:1px dashed var(--border);color:var(--muted);border-radius:5px;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;margin-bottom:5px;}
+.pclr:hover{color:var(--text);border-color:var(--text);}
+.form-row{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
+.form-lbl{font-size:9px;color:var(--muted);width:80px;flex-shrink:0;}
+.form-inp{flex:1;background:var(--bg);border:1px solid var(--border);color:var(--text);padding:5px 8px;border-radius:5px;font-family:'DM Mono',monospace;font-size:10px;}
+.form-inp:focus{outline:none;border-color:var(--accent);}
+.tog{padding:4px 8px;border-radius:4px;border:1px solid var(--border);background:var(--bg);cursor:pointer;font-family:'DM Mono',monospace;font-size:9px;color:var(--muted);transition:all .15s;}
+.tog:hover{border-color:var(--accent4);color:var(--accent4);}
+.tog.nd-on{background:#2a1a1a;color:var(--accent2);border-color:var(--accent2)44;}
+.sep{height:1px;background:var(--border);margin:11px 0;}
+/* CONTEXT MENU */
+#ctxMenu{display:none;position:fixed;z-index:9999;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px;box-shadow:0 8px 32px #000c;min-width:160px;}
+.ctx-title{padding:5px 9px;font-size:8px;color:var(--muted);border-bottom:1px solid var(--border);margin-bottom:3px;}
+.ctx-btn{display:flex;align-items:center;gap:7px;width:100%;padding:6px 9px;background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;font-size:10px;border-radius:5px;transition:background .12s;text-align:left;}
+.ctx-btn:hover{background:var(--border);}
+/* SWAP BAR */
+#swapBar{display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:var(--surface);border:1px solid var(--accent3);border-radius:9px;padding:10px 14px;z-index:9998;box-shadow:0 8px 32px #000c;font-family:'DM Mono',monospace;font-size:10px;display:none;flex-direction:column;gap:7px;max-width:480px;width:90%;}
+#swapBar.on{display:flex;}
+/* TOAST */
+.toast{position:fixed;bottom:16px;right:16px;background:var(--accent);color:#000;padding:8px 14px;border-radius:7px;font-size:10px;font-weight:500;z-index:9999;transform:translateY(50px);opacity:0;transition:all .25s;}
+.toast.on{transform:translateY(0);opacity:1;}
+@keyframes slideUp{from{opacity:0;transform:translateX(-50%) translateY(12px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
+/* RIGHT PANEL */
+.rpanel{width:220px;min-width:220px;background:var(--surface);border-left:1px solid var(--border);display:flex;flex-direction:column;gap:0;overflow-y:auto;}
+.rpanel::-webkit-scrollbar{width:3px;}.rpanel::-webkit-scrollbar-thumb{background:var(--border);}
+.rp-section{padding:12px 13px;border-bottom:1px solid var(--border);}
+.rp-title{font-family:Syne,sans-serif;font-size:8px;font-weight:700;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:9px;}
+.rp-big{font-size:24px;font-weight:700;font-family:Syne,sans-serif;line-height:1;}
+.rp-sub{font-size:8px;color:var(--muted);margin-top:3px;}
+.rp-bar-wrap{width:100%;height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px;}
+.rp-bar{height:100%;border-radius:3px;transition:width .4s;}
+.rp-stat{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;}
+.rp-stat-lbl{font-size:9px;color:var(--muted);}
+.rp-stat-val{font-size:10px;font-weight:600;}
+.alert-item{display:flex;align-items:flex-start;gap:6px;padding:5px 0;border-bottom:1px solid var(--border)22;font-size:9px;line-height:1.4;}
+.alert-item:last-child{border-bottom:none;}
+.alert-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:2px;}
+.fairness-wrap{display:flex;align-items:center;gap:10px;}
+.fairness-ring{position:relative;width:52px;height:52px;flex-shrink:0;}
+.fairness-ring svg{transform:rotate(-90deg);}
+.fairness-pct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:Syne,sans-serif;}
+.dist-row{display:flex;align-items:center;gap:5px;margin-bottom:4px;}
+.dist-bar-wrap{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.dist-bar{height:100%;border-radius:2px;}
+.dist-lbl{font-size:8px;color:var(--muted);width:32px;}
+.dist-pct{font-size:8px;color:var(--muted);width:24px;text-align:right;}
+@media print{header,.sidebar{display:none!important;}.main{height:auto;}.sarea{overflow:visible;padding:0;}body{background:#fff;color:#000;}.st th,.st td:first-child,.st td:last-child,.sumt th,.sumt td:first-child{background:#f5f5f5!important;color:#000!important;}.cb-off{background:#f0f0f0!important;color:#999!important;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">shift<span>.</span>plan</div>
+  <div class="hdr-r">
+    <div class="week-nav">
+      <button class="wnb" onclick="chWeek(-1)">‹</button>
+      <div class="wlbl" id="wlbl"></div>
+      <button class="wnb" onclick="chWeek(1)">›</button>
+    </div>
+    <button class="btn btn-s" onclick="autoSched()">⚡ Auto</button>
+    <button class="btn btn-s" onclick="copyPrevWeek()">📋 Copy Week</button>
+    <button class="btn btn-s" onclick="openSwapModal()">🔄 Swap</button>
+    <button class="btn btn-s" onclick="clrWeek()">🗑 Clear Week</button>
+    <button class="btn btn-s" onclick="openShare()">📤 Share</button>
+    <button class="btn btn-s" onclick="exportExcel()">📊 Excel</button>
+    <button class="btn btn-p" onclick="exportData()">💾 Save</button>
+    <button class="btn btn-warn" onclick="clearAllData()">⚠ Reset</button>
+    <button class="btn btn-s" style="padding:4px 8px" onclick="showOnboarding()">?</button>
+    <div class="lang-switcher">
+      <button onclick="setLang('en')" id="lang-en" class="lang-btn active">🇬🇧</button>
+      <button onclick="setLang('tr')" id="lang-tr" class="lang-btn">🇹🇷</button>
+      <button onclick="setLang('nl')" id="lang-nl" class="lang-btn">🇳🇱</button>
+      <button onclick="setLang('de')" id="lang-de" class="lang-btn">🇩🇪</button>
+    </div>
+    <button class="btn btn-p" onclick="window.print()">🖨️ Print</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="tabs">
+      <button class="tab on" onclick="swTab('employees',this)" id="tab-employees">👥 Employees</button>
+      <button class="tab" onclick="swTab('shifts',this)" id="tab-shifts">🕐 Shifts</button>
+      <button class="tab" onclick="swTab('leave',this)" id="tab-leave">📅 Leave</button>
+    </div>
+    <!-- EMPLOYEES -->
+    <div class="tc on" id="tc-employees">
+      <div class="elist" id="elist"></div>
+      <div class="aform">
+        <input class="ei" id="nname" placeholder="Full Name" onkeydown="if(event.key==='Enter')addEmp()">
+        <input class="ei" id="nrole" placeholder="Role (Staff, Chef, KP...)" onkeydown="if(event.key==='Enter')addEmp()">
+        <button class="btn btn-p" onclick="addEmp()" style="width:100%;padding:7px">+ Add Employee</button>
+      </div>
+    </div>
+    <!-- SHIFTS -->
+    <div class="tc" id="tc-shifts">
+      <div class="shift-list" id="shiftList"></div>
+      <button class="add-shift-btn" onclick="addShift()">+ Add New Shift</button>
+    </div>
+    <!-- LEAVE -->
+    <div class="tc" id="tc-leave">
+      <div class="ss">
+        <div class="stitle">Leave Request</div>
+        <select class="lsel" id="lsel" onchange="renderCal()"></select>
+        <div class="cal-hdr">
+          <button class="cal-nb" onclick="chCal(-1)">‹</button>
+          <div class="cal-month" id="calMonth"></div>
+          <button class="cal-nb" onclick="chCal(1)">›</button>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-dh" id="cdh0">Mo</div><div class="cal-dh" id="cdh1">Tu</div><div class="cal-dh" id="cdh2">We</div>
+          <div class="cal-dh" id="cdh3">Th</div><div class="cal-dh" id="cdh4">Fr</div><div class="cal-dh" id="cdh5">Sa</div><div class="cal-dh" id="cdh6">Su</div>
+          <div id="calDays" style="display:contents"></div>
+        </div>
+        <div style="font-size:8px;color:var(--muted);margin-top:6px">🔴 Red = leave · Click to toggle</div>
+      </div>
+      <div class="ltab-scroll" id="llist"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE AREA -->
+  <div class="sarea">
+    <div class="twrap">
+      <table class="st" id="st"></table>
+    </div>
+    <div class="swrap"><table class="sumt" id="sumt"></table></div>
+    <div class="mwrap">
+      <div style="display:flex;align-items:center;gap:8px;margin:10px 0 6px;cursor:pointer" onclick="togPayroll()">
+        <span id="payrollTitle" style="font-family:Syne,sans-serif;font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted)">💰 Payroll</span>
+        <span id="payrollChevron" style="color:var(--muted);font-size:11px">▶</span>
+        <span id="payrollSummary" style="font-size:8px;color:var(--muted);margin-left:auto"></span>
+      </div>
+      <div id="payrollBody" style="display:none"><table class="muht" id="muht"></table></div>
+    </div>
+  </div>
+  <!-- RIGHT PANEL -->
+  <div class="rpanel" id="rpanel"></div>
+</div>
+
+<!-- SHIFT MODAL -->
+<div class="ov" id="smOv" onclick="if(event.target===this)closeSM()">
+  <div class="modal" style="width:350px">
+    <h3 id="smT"></h3>
+    <div class="msub" id="smS"></div>
+    <div class="stitle" style="margin-bottom:7px">SHIFT TYPE</div>
+    <div id="smG" style="display:flex;flex-direction:column;gap:4px;margin-bottom:10px"></div>
+    <div class="sep"></div>
+    <div class="stitle" style="margin-bottom:7px">CUSTOM HOURS</div>
+    <div style="display:flex;gap:7px;align-items:flex-end;margin-bottom:9px">
+      <div style="flex:1"><div class="sc-lbl" style="margin-bottom:3px">Start</div><input class="form-inp" id="smStart" type="time" value="14:00" oninput="updateSmDur()"></div>
+      <div style="color:var(--muted);padding-bottom:7px">→</div>
+      <div style="flex:1"><div class="sc-lbl" style="margin-bottom:3px">End</div><input class="form-inp" id="smEnd" type="time" value="16:00" oninput="updateSmDur()"></div>
+      <div style="flex:.7;text-align:center"><div class="sc-lbl" style="margin-bottom:3px">Dur.</div><div id="smDur" style="font-size:13px;color:var(--accent);font-weight:600;padding:5px 0">2h</div></div>
+    </div>
+    <button class="modal-save" style="background:#1a3a2a;color:var(--accent);border:1px solid var(--accent)33;margin-bottom:10px" onclick="pickCustom()">+ Add Custom Hours</button>
+    <div class="sep"></div>
+    <div class="stitle" style="margin-bottom:7px">🔄 SWAP WITH</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:7px" id="smSwapDays"></div>
+    <div id="smSwapEmps" style="display:flex;flex-direction:column;gap:3px;max-height:130px;overflow-y:auto;margin-bottom:8px"></div>
+    <button class="modal-save" id="smSwapBtn" style="display:none;background:var(--accent3);color:#000;margin-bottom:10px" onclick="doModalSwap()">🔄 Swap</button>
+    <button class="pclr" onclick="pickS(null)">✕ Clear Shift</button>
+    <button class="mcancel" onclick="closeSM()">Cancel</button>
+  </div>
+</div>
+
+<!-- EMP MODAL -->
+<div class="ov" id="emOv" onclick="if(event.target===this)closeEM()">
+  <div class="modal">
+    <h3 id="emTitle">Employee Settings</h3>
+    <div class="msub" id="emSub">Availability, hours & days off</div>
+    <div class="form-row"><span class="form-lbl" id="lbl-name">Name</span><input class="form-inp" id="em-name"></div>
+    <div class="form-row"><span class="form-lbl" id="lbl-role">Role</span><input class="form-inp" id="em-role"></div>
+    <div class="sep"></div>
+    <div class="stitle" id="lbl-avail" style="margin-bottom:7px">SHIFT AVAILABILITY</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px" id="em-avail"></div>
+    <div class="sep"></div>
+    <div class="stitle" id="lbl-nodays" style="margin-bottom:7px">DAYS CANNOT WORK</div>
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:4px" id="em-nodays"></div>
+    <div class="sep"></div>
+    <div class="stitle" style="margin-bottom:7px">ROLE</div>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:10px;margin-bottom:4px">
+      <input type="checkbox" id="em-isManager" style="accent-color:var(--accent3);width:14px;height:14px">
+      <span>👔 This person is a <strong>Manager</strong></span>
+    </label>
+    <div style="font-size:8px;color:var(--muted);margin-bottom:4px">Managers can satisfy "Manager required" shifts</div>
+    <div class="sep"></div>
+    <div class="stitle" style="margin-bottom:7px">CONTRACT TYPE</div>
+    <div style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px" id="em-contract">
+      <button onclick="setContract('fulltime')" id="ct-fulltime" class="tog">Full-time (5d)</button>
+      <button onclick="setContract('parttime')" id="ct-parttime" class="tog">Part-time (3d)</button>
+      <button onclick="setContract('weekends')" id="ct-weekends" class="tog">Weekends only</button>
+      <button onclick="setContract('custom')" id="ct-custom" class="tog">Custom</button>
+    </div>
+    <div id="em-workdays-wrap" style="display:none;margin-bottom:8px">
+      <div style="font-size:8px;color:var(--muted);margin-bottom:5px">Select working days:</div>
+      <div style="display:flex;gap:4px;flex-wrap:wrap" id="em-workdays"></div>
+    </div>
+    <div class="sep"></div>
+    <div class="stitle" id="lbl-hrs" style="margin-bottom:7px">WEEKLY HOURS</div>
+    <div class="form-row"><span class="form-lbl" id="lbl-min">Min hours</span><input class="form-inp" id="em-minHrs" type="number" min="0" max="80" step=".5" style="width:60px;flex:none"><span style="font-size:9px;color:var(--muted)" id="lbl-hrsweek">hrs/week</span></div>
+    <div class="form-row"><span class="form-lbl" id="lbl-max">Max hours</span><input class="form-inp" id="em-maxHrs" type="number" min="0" max="80" step=".5" style="width:60px;flex:none"></div>
+    <div style="font-size:8px;color:var(--muted);margin-bottom:11px" id="lbl-hrsnote">Auto schedule aims for this range (5 days)</div>
+    <div class="sep"></div>
+    <div class="stitle" id="lbl-rate-title" style="margin-bottom:7px">HOURLY RATE</div>
+    <div class="form-row"><span class="form-lbl" id="lbl-rate">Rate</span><input class="form-inp" id="em-rate" type="number" min="0" step=".5" style="width:70px;flex:none"><span style="font-size:9px;color:var(--muted)" id="lbl-rateunit">£/hr</span></div>
+    <button class="modal-save" onclick="saveEM()" id="lbl-save">✓ Save</button>
+    <button class="mcancel" onclick="closeEM()" id="lbl-cancel">Cancel</button>
+  </div>
+</div>
+
+<!-- SWAP MODAL -->
+<div class="ov" id="swapOv" onclick="if(event.target===this)closeSwapModal()">
+  <div class="modal" style="width:420px">
+    <h3>🔄 Shift Swap</h3>
+    <div class="msub">Pick two employees + their days to swap across any day</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+      <div>
+        <div class="stitle" style="margin-bottom:6px;color:var(--accent4)">EMPLOYEE 1</div>
+        <div id="sw1Emps" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-bottom:7px"></div>
+        <div class="stitle" style="margin-bottom:5px;color:var(--accent4)">DAY</div>
+        <div id="sw1Days" style="display:flex;flex-wrap:wrap;gap:3px"></div>
+      </div>
+      <div>
+        <div class="stitle" style="margin-bottom:6px;color:var(--accent3)">EMPLOYEE 2</div>
+        <div id="sw2Emps" style="max-height:160px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;margin-bottom:7px"></div>
+        <div class="stitle" style="margin-bottom:5px;color:var(--accent3)">DAY</div>
+        <div id="sw2Days" style="display:flex;flex-wrap:wrap;gap:3px"></div>
+      </div>
+    </div>
+    <div id="swPreview" style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px;margin-bottom:11px;min-height:44px;font-size:10px"></div>
+    <button class="modal-save" onclick="confirmModalSwap()">🔄 Swap Shifts</button>
+    <button class="mcancel" onclick="closeSwapModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- SHARE MODAL -->
+<div class="ov" id="shareOv" onclick="if(event.target===this)closeShare()">
+  <div class="modal">
+    <h3>📤 Share Rota</h3>
+    <div class="msub" id="shareWeekLbl"></div>
+    <div class="stitle" style="margin-bottom:8px">INCLUDE</div>
+    <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:14px">
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px"><input type="checkbox" id="shareHours" checked style="accent-color:var(--accent)"> Hours column</label>
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px"><input type="checkbox" id="shareSummary" checked style="accent-color:var(--accent)"> Daily summary</label>
+      <label style="display:flex;align-items:center;gap:7px;cursor:pointer;font-size:10px"><input type="checkbox" id="sharePayroll" style="accent-color:var(--accent)"> Payroll table</label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px">
+      <button class="modal-save" style="margin:0" onclick="sharePDF()">🖨️ Print / PDF</button>
+      <button class="modal-save" style="margin:0;background:var(--accent4);color:#000" onclick="shareTab()">🔗 New tab</button>
+    </div>
+    <button class="mcancel" onclick="closeShare()">Cancel</button>
+  </div>
+</div>
+
+<!-- ONBOARDING -->
+<div class="ov" id="obOv">
+  <div class="modal" style="width:380px">
+    <div style="text-align:center;margin-bottom:14px">
+      <div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800">shift<span style="color:var(--accent)">.</span>plan</div>
+      <div style="font-size:9px;color:var(--muted);margin-top:3px">Smart rota management</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px">
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">👥 Add Employees</div><div style="font-size:9px;color:var(--muted)">Set availability, weekly hours (min–max), days off & hourly rate</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">🕐 Set Up Shifts</div><div style="font-size:9px;color:var(--muted)">Create shift types, set clopening rules (e.g. Late can't be followed by Early)</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">⚡ Auto Schedule</div><div style="font-size:9px;color:var(--muted)">Hit Auto — respects availability, hours, leave & clopening rules</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">📅 Leave & Custom Shifts</div><div style="font-size:9px;color:var(--muted)">Mark leave in the Leave tab · Click any cell to assign custom hours like 14:00–16:00</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">🔄 Swap & Copy</div><div style="font-size:9px;color:var(--muted)">Right-click any cell to swap · Copy last week's rota in one click</div></div>
+      <div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">💾 Save Your Work</div><div style="font-size:9px;color:var(--muted)">Hit Save to download · Auto-saves in browser too</div></div>
+    </div>
+    <button class="modal-save" onclick="closeOB()">Let's go! 🚀</button>
+  </div>
+</div>
+
+<!-- CONTEXT MENU -->
+<div id="ctxMenu">
+  <div class="ctx-title" id="ctxTitle"></div>
+  <button class="ctx-btn" onclick="ctxEdit()">✏️ Edit Shift</button>
+  <button class="ctx-btn" style="color:var(--accent3)" onclick="ctxSwapStart()">🔄 Swap this shift</button>
+  <button class="ctx-btn" style="color:var(--accent2)" onclick="ctxClear()">✕ Clear</button>
+</div>
+
+<!-- SWAP BAR -->
+<div id="swapBar">
+  <div style="color:var(--accent3);font-size:9px;font-weight:600">🔄 SWAP MODE — click another cell to swap</div>
+  <div style="display:flex;gap:6px">
+    <div id="swapBarInfo" style="flex:1;font-size:10px;color:var(--muted)"></div>
+    <button onclick="cancelSwapMode()" style="background:var(--bg);border:1px solid var(--border);color:var(--muted);border-radius:5px;padding:3px 9px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px">Cancel</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- MOBILE BOTTOM NAV -->
+<div id="mobileNav" style="display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 8px;z-index:500;justify-content:space-around;align-items:center;">
+  <button onclick="mobSheet('employees')" style="display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;color:var(--text);cursor:pointer;font-family:DM Mono,monospace;font-size:7px;padding:4px"><span style="font-size:20px">👥</span>Staff</button>
+  <button onclick="mobSheet('shifts')" style="display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;color:var(--text);cursor:pointer;font-family:DM Mono,monospace;font-size:7px;padding:4px"><span style="font-size:20px">🕐</span>Shifts</button>
+  <button onclick="autoSched()" style="display:flex;flex-direction:column;align-items:center;gap:1px;background:var(--accent);border:none;color:#000;cursor:pointer;font-family:DM Mono,monospace;font-size:7px;padding:6px 10px;border-radius:8px"><span style="font-size:20px">⚡</span>Auto</button>
+  <button onclick="mobSheet('leave')" style="display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;color:var(--text);cursor:pointer;font-family:DM Mono,monospace;font-size:7px;padding:4px"><span style="font-size:20px">📅</span>Leave</button>
+  <button onclick="openShare()" style="display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:none;color:var(--text);cursor:pointer;font-family:DM Mono,monospace;font-size:7px;padding:4px"><span style="font-size:20px">📤</span>Share</button>
+</div>
+
+<!-- MOBILE SHEET -->
+<div id="mobSheetOv" style="display:none;position:fixed;inset:0;background:#000a;z-index:600" onclick="closeMobSheet()">
+  <div id="mobSheetInner" style="position:absolute;bottom:0;left:0;right:0;background:var(--surface);border-radius:16px 16px 0 0;max-height:80vh;overflow-y:auto;padding:16px" onclick="event.stopPropagation()">
+    <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px"></div>
+    <div id="mobSheetContent"></div>
+  </div>
+</div>
+
+<!-- MOBILE WEEK NAV (top) -->
+<div id="mobWeekNav" style="display:none;position:fixed;top:44px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);padding:6px 12px;z-index:100;align-items:center;justify-content:space-between;">
+  <button class="wnb" onclick="chWeek(-1)">‹</button>
+  <div class="wlbl" id="wlbl2" style="font-size:11px;color:var(--accent)"></div>
+  <button class="wnb" onclick="chWeek(1)">›</button>
+  <button onclick="exportData()" style="background:var(--surface);border:1px solid var(--border);color:var(--accent3);padding:3px 9px;border-radius:5px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px">💾</button>
+</div>
+
+<script>
+// ── PALETTE ───────────────────────────────────────────────────────────────────
+const PALETTE=['#00e5a0','#74b9ff','#c77dff','#ffd166','#ff6b6b','#ff9f43','#55efc4','#fd79a8','#a29bfe','#00cec9'];
+const PALETTE_BG=['#1a3a2a','#1a2a3a','#2a1a2a','#2a2a1a','#3a1a1a','#2a1f0f','#1a2a25','#2a1a22','#1e1a2a','#0f2525'];
+const EMP_COLORS=['#00e5a0','#74b9ff','#ffd166','#ff9f43','#fd79a8','#a29bfe','#55efc4','#00cec9','#e17055','#fdcb6e'];
+const ec=i=>EMP_COLORS[i%EMP_COLORS.length];
+
+// ── LANGUAGES ─────────────────────────────────────────────────────────────────
+const LANGS={
+  en:{
+    days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],locale:'en-GB',calDays:['Mo','Tu','We','Th','Fr','Sa','Su'],
+    auto:'⚡ Auto',copyWeek:'📋 Copy Week',swap:'🔄 Swap',clearWeek:'🗑 Clear Week',share:'📤 Share',excel:'📊 Excel',save:'💾 Save',reset:'⚠ Reset',print:'🖨️ Print',
+    tabEmp:'👥 Employees',tabShifts:'🕐 Shifts',tabLeave:'📅 Leave',addEmp:'+ Add Employee',namePh:'Full Name',rolePh:'Role (Staff, Chef, KP...)',addShift:'+ Add New Shift',
+    leaveReq:'Leave Request',leaveToggle:'🔴 Red = leave · Click to toggle',allLeave:'All Leave',noLeave:'No leave requests yet.',
+    empCol:'EMPLOYEE',hrsCol:'HOURS',sumCol:'SUMMARY',offLeave:'OFF/Leave',
+    shiftType:'SHIFT TYPE',customHrs:'CUSTOM HOURS',start:'Start',end:'End',dur:'Dur.',addCustom:'+ Add Custom Hours',clearShift:'✕ Clear Shift',cancel:'Cancel',swapWith:'🔄 SWAP WITH',confirmSwap:'🔄 Swap',
+    empSettings:'Employee Settings',empSub:'Availability, hours & days off',name:'Name',role:'Role',availTitle:'SHIFT AVAILABILITY',nodaysTitle:'DAYS CANNOT WORK',hrsTitle:'WEEKLY HOURS',minHrs:'Min hours',maxHrs:'Max hours',hrsWeek:'hrs/week',hrsNote:'Auto schedule aims for this range (5 days)',rateTitle:'HOURLY RATE',rate:'Rate',rateUnit:'£/hr',saveBtn:'✓ Save',
+    swapTitle:'🔄 Shift Swap',swapSub:'Pick two employees + their days to swap across any day',emp1:'EMPLOYEE 1',emp2:'EMPLOYEE 2',day:'DAY',swapBtn:'🔄 Swap Shifts',
+    shareTitle:'📤 Share Rota',incHours:'Hours column',incSummary:'Daily summary',incPayroll:'Payroll table',printPDF:'🖨️ Print / PDF',newTab:'🔗 New tab',
+    payroll:'💰 Payroll',payEmp:'Employee',payHrs:'Hours',payRate:'Rate',payPay:'Pay',payTotal:'TOTAL',
+    timeRange:'Time range',duration:'Duration (hrs)',dailyMin:'Daily min:',noFollow:'Cannot follow next day:',
+    off:'OFF',bh:'BH',bankHol:'Bank Holiday',restDay:'Rest day',bhPay:'BH pay',
+    editShift:'✏️ Edit Shift',swapThis:'🔄 Swap this shift',clear:'✕ Clear',swapMode:'🔄 SWAP MODE — click another cell to swap',
+    toastNameReq:'Enter a name!',toastAdded:'added ✓',toastSaved:'Saved ✓',toastAuto:'Auto schedule done ⚡',toastCleared:'Week cleared',toastCopied:'Previous week copied ✓',toastNoPrev:'No previous week to copy!',toastSwapped:'Swapped ✓',toastCustom:'Custom shift added ✓',toastExcel:'Excel downloaded ✓',toastLeave:'Leave day!',toastMinShift:'Need at least 1 shift!',
+    confirmCopy:"Copy previous week's schedule to this week?",confirmClear:'Clear this week?',confirmReset:'Delete ALL data?',confirmDelEmp:'Remove this employee?',selectEmpFirst:'Select employee first',
+    obTitle:'Smart rota management',obGo:"Let's go! 🚀",
+    obSteps:[{icon:'👥',t:'Add Employees',s:'Set availability, weekly hours (min–max), days off & hourly rate'},{icon:'🕐',t:'Set Up Shifts',s:"Create shift types, set clopening rules (e.g. Late can't follow Early)"},{icon:'⚡',t:'Auto Schedule',s:'Hit Auto — respects availability, hours, leave & clopening rules'},{icon:'📅',t:'Leave & Custom Shifts',s:'Mark leave in Leave tab · Click any cell for custom hours like 14:00–16:00'},{icon:'🔄',t:'Swap & Copy',s:"Right-click to swap · Copy last week's rota in one click"},{icon:'💾',t:'Save Your Work',s:'Hit Save to download · Auto-saves in browser too'}],
+  },
+  tr:{
+    days:['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],locale:'tr-TR',calDays:['Pt','Sa','Ça','Pe','Cu','Ct','Pz'],
+    auto:'⚡ Otomatik',copyWeek:'📋 Haftayı Kopyala',swap:'🔄 Takas',clearWeek:'🗑 Haftayı Sil',share:'📤 Paylaş',excel:'📊 Excel',save:'💾 Kaydet',reset:'⚠ Sıfırla',print:'🖨️ Yazdır',
+    tabEmp:'👥 Çalışanlar',tabShifts:'🕐 Vardiyalar',tabLeave:'📅 İzinler',addEmp:'+ Çalışan Ekle',namePh:'Ad Soyad',rolePh:'Rol (Staff, Şef, KP...)',addShift:'+ Yeni Vardiya Ekle',
+    leaveReq:'İzin Talebi',leaveToggle:'🔴 Kırmızı = izin · Tıkla ekle/çıkar',allLeave:'Tüm İzinler',noLeave:'Henüz izin talebi yok.',
+    empCol:'ÇALIŞAN',hrsCol:'SAAT',sumCol:'ÖZET',offLeave:'OFF/İzin',
+    shiftType:'VARDİYA TİPİ',customHrs:'ÖZEL SAAT',start:'Başlangıç',end:'Bitiş',dur:'Süre',addCustom:'+ Özel Saat Ekle',clearShift:'✕ Vardiyanı Sil',cancel:'İptal',swapWith:'🔄 TAKASLA',confirmSwap:'🔄 Takasla',
+    empSettings:'Çalışan Ayarları',empSub:'Müsaitlik, saat & çalışamayacağı günler',name:'İsim',role:'Rol',availTitle:'VARDİYA MÜSAİTLİĞİ',nodaysTitle:'ÇALIŞAMAYACAĞI GÜNLER',hrsTitle:'HAFTALIK SAAT',minHrs:'Min saat',maxHrs:'Max saat',hrsWeek:'saat/hafta',hrsNote:'Otomatik rota bu aralığa uymaya çalışır (5 gün)',rateTitle:'SAATLİK ÜCRET',rate:'Ücret',rateUnit:'£/saat',saveBtn:'✓ Kaydet',
+    swapTitle:'🔄 Vardiya Takası',swapSub:'İki çalışan ve günlerini seç — farklı günler arasında takas',emp1:'ÇALIŞAN 1',emp2:'ÇALIŞAN 2',day:'GÜN',swapBtn:'🔄 Takas Et',
+    shareTitle:'📤 Rotayı Paylaş',incHours:'Saat kolonu',incSummary:'Günlük özet',incPayroll:'Muhasebe',printPDF:'🖨️ Yazdır / PDF',newTab:'🔗 Yeni sekme',
+    payroll:'💰 Muhasebe',payEmp:'Çalışan',payHrs:'Saat',payRate:'Ücret',payPay:'Tahm. Ücret',payTotal:'TOPLAM',
+    timeRange:'Saat aralığı',duration:'Süre (saat)',dailyMin:'Günlük min:',noFollow:'Ertesi gün yasak:',
+    off:'OFF',bh:'RH',bankHol:'Resmi Tatil',restDay:'Dinlenme günü',bhPay:'RH ücreti',
+    editShift:'✏️ Düzenle',swapThis:'🔄 Bu vardiyanı takas et',clear:'✕ Sil',swapMode:'🔄 TAKAS MODU — takas için başka hücreye tıkla',
+    toastNameReq:'İsim gir!',toastAdded:'eklendi ✓',toastSaved:'Kaydedildi ✓',toastAuto:'Otomatik rota hazır ⚡',toastCleared:'Hafta temizlendi',toastCopied:'Önceki hafta kopyalandı ✓',toastNoPrev:'Kopyalanacak hafta yok!',toastSwapped:'Takas edildi ✓',toastCustom:'Özel vardiya eklendi ✓',toastExcel:'Excel indirildi ✓',toastLeave:'İzin günü!',toastMinShift:'En az 1 vardiya gerekli!',
+    confirmCopy:'Önceki haftayı bu haftaya kopyala?',confirmClear:'Bu haftayı temizle?',confirmReset:'Tüm veriler silinsin mi?',confirmDelEmp:'Bu çalışanı kaldır?',selectEmpFirst:'Önce çalışan seç',
+    obTitle:'Akıllı rota yönetimi',obGo:'Başlayalım! 🚀',
+    obSteps:[{icon:'👥',t:'Çalışan Ekle',s:'Müsaitlik, haftalık saat, izin günleri ve saatlik ücret'},{icon:'🕐',t:'Vardiyeleri Ayarla',s:'Vardiya tipleri oluştur, clopening kuralı koy (Late → Early yasak)'},{icon:'⚡',t:'Otomatik Rota',s:'Otomatik bas — müsaitlik, saat, izin ve clopening kurallarına uyar'},{icon:'📅',t:'İzin & Özel Saatler',s:'İzinleri İzinler sekmesinden işle · Hücreye tıkla özel saat ekle'},{icon:'🔄',t:'Takas & Kopyala',s:'Sağ tık → takas · Bir tıkla geçen haftayı kopyala'},{icon:'💾',t:'Kaydet',s:'Kaydet ile dosyaya indir · Tarayıcıya da otomatik kaydedilir'}],
+  },
+  nl:{
+    days:['Ma','Di','Wo','Do','Vr','Za','Zo'],locale:'nl-NL',calDays:['Ma','Di','Wo','Do','Vr','Za','Zo'],
+    auto:'⚡ Auto',copyWeek:'📋 Week Kopiëren',swap:'🔄 Ruilen',clearWeek:'🗑 Week Wissen',share:'📤 Delen',excel:'📊 Excel',save:'💾 Opslaan',reset:'⚠ Reset',print:'🖨️ Afdrukken',
+    tabEmp:'👥 Medewerkers',tabShifts:'🕐 Diensten',tabLeave:'📅 Verlof',addEmp:'+ Medewerker Toevoegen',namePh:'Voor- en Achternaam',rolePh:'Functie (Staff, Chef, KP...)',addShift:'+ Nieuwe Dienst',
+    leaveReq:'Verlofaanvraag',leaveToggle:'🔴 Rood = verlof · Klik om te wijzigen',allLeave:'Alle Verlof',noLeave:'Nog geen verlofaanvragen.',
+    empCol:'MEDEWERKER',hrsCol:'UREN',sumCol:'OVERZICHT',offLeave:'VRIJ/Verlof',
+    shiftType:'DIENSTTYPE',customHrs:'AANGEPASTE UREN',start:'Start',end:'Einde',dur:'Duur',addCustom:'+ Aangepaste Uren',clearShift:'✕ Dienst Wissen',cancel:'Annuleren',swapWith:'🔄 RUILEN MET',confirmSwap:'🔄 Ruilen',
+    empSettings:'Medewerker Instellingen',empSub:'Beschikbaarheid, uren & vrije dagen',name:'Naam',role:'Functie',availTitle:'BESCHIKBARE DIENSTEN',nodaysTitle:'NIET BESCHIKBARE DAGEN',hrsTitle:'WEKELIJKSE UREN',minHrs:'Min uren',maxHrs:'Max uren',hrsWeek:'uur/week',hrsNote:'Auto rooster streeft naar dit bereik (5 dagen)',rateTitle:'UURTARIEF',rate:'Tarief',rateUnit:'€/uur',saveBtn:'✓ Opslaan',
+    swapTitle:'🔄 Dienst Ruilen',swapSub:'Kies twee medewerkers + dagen om te ruilen',emp1:'MEDEWERKER 1',emp2:'MEDEWERKER 2',day:'DAG',swapBtn:'🔄 Diensten Ruilen',
+    shareTitle:'📤 Rooster Delen',incHours:'Uren kolom',incSummary:'Dagelijks overzicht',incPayroll:'Loonadmin',printPDF:'🖨️ Afdrukken / PDF',newTab:'🔗 Nieuw tabblad',
+    payroll:'💰 Loonadmin',payEmp:'Medewerker',payHrs:'Uren',payRate:'Tarief',payPay:'Geschat Loon',payTotal:'TOTAAL',
+    timeRange:'Tijdvak',duration:'Duur (uur)',dailyMin:'Dagelijks min:',noFollow:'Niet opvolgen:',
+    off:'VRIJ',bh:'FD',bankHol:'Feestdag',restDay:'Rustdag',bhPay:'FD vergoeding',
+    editShift:'✏️ Bewerken',swapThis:'🔄 Deze dienst ruilen',clear:'✕ Wissen',swapMode:'🔄 RUILMODUS — klik een andere cel om te ruilen',
+    toastNameReq:'Voer een naam in!',toastAdded:'toegevoegd ✓',toastSaved:'Opgeslagen ✓',toastAuto:'Rooster automatisch gemaakt ⚡',toastCleared:'Week gewist',toastCopied:'Vorige week gekopieerd ✓',toastNoPrev:'Geen vorige week!',toastSwapped:'Geruild ✓',toastCustom:'Aangepaste dienst toegevoegd ✓',toastExcel:'Excel gedownload ✓',toastLeave:'Verlofdag!',toastMinShift:'Minimaal 1 diensttype nodig!',
+    confirmCopy:'Rooster van vorige week kopiëren?',confirmClear:'Week wissen?',confirmReset:'Alle gegevens verwijderen?',confirmDelEmp:'Medewerker verwijderen?',selectEmpFirst:'Selecteer eerst een medewerker',
+    obTitle:'Slim roosterbeheer',obGo:'Aan de slag! 🚀',
+    obSteps:[{icon:'👥',t:'Medewerkers Toevoegen',s:'Beschikbaarheid, uren, vrije dagen en uurtarief instellen'},{icon:'🕐',t:'Diensten Instellen',s:'Maak diensttypes, stel clopening-regels in'},{icon:'⚡',t:'Auto Rooster',s:'Druk op Auto — houdt rekening met beschikbaarheid, uren en verlof'},{icon:'📅',t:'Verlof & Aangepaste Uren',s:'Verlof in het Verlof-tabblad · Klik op cel voor aangepaste tijden'},{icon:'🔄',t:'Ruilen & Kopiëren',s:'Rechtermuisknop → ruilen · Kopieer vorige week met één klik'},{icon:'💾',t:'Opslaan',s:'Sla op als bestand · Wordt ook automatisch opgeslagen'}],
+  },
+  de:{
+    days:['Mo','Di','Mi','Do','Fr','Sa','So'],locale:'de-DE',calDays:['Mo','Di','Mi','Do','Fr','Sa','So'],
+    auto:'⚡ Auto',copyWeek:'📋 Woche Kopieren',swap:'🔄 Tauschen',clearWeek:'🗑 Woche Löschen',share:'📤 Teilen',excel:'📊 Excel',save:'💾 Speichern',reset:'⚠ Reset',print:'🖨️ Drucken',
+    tabEmp:'👥 Mitarbeiter',tabShifts:'🕐 Schichten',tabLeave:'📅 Urlaub',addEmp:'+ Mitarbeiter Hinzufügen',namePh:'Vor- und Nachname',rolePh:'Position (Staff, Koch, KP...)',addShift:'+ Neue Schicht',
+    leaveReq:'Urlaubsantrag',leaveToggle:'🔴 Rot = Urlaub · Klicken zum Ändern',allLeave:'Alle Urlaube',noLeave:'Noch keine Urlaubsanträge.',
+    empCol:'MITARBEITER',hrsCol:'STUNDEN',sumCol:'ÜBERSICHT',offLeave:'FREI/Urlaub',
+    shiftType:'SCHICHTTYP',customHrs:'INDIVIDUELLE ZEITEN',start:'Beginn',end:'Ende',dur:'Dauer',addCustom:'+ Individuelle Zeiten',clearShift:'✕ Schicht Löschen',cancel:'Abbrechen',swapWith:'🔄 TAUSCHEN MIT',confirmSwap:'🔄 Tauschen',
+    empSettings:'Mitarbeiter Einstellungen',empSub:'Verfügbarkeit, Stunden & freie Tage',name:'Name',role:'Position',availTitle:'VERFÜGBARE SCHICHTEN',nodaysTitle:'NICHT VERFÜGBARE TAGE',hrsTitle:'WOCHENSTUNDEN',minHrs:'Min Stunden',maxHrs:'Max Stunden',hrsWeek:'Std/Woche',hrsNote:'Auto-Plan strebt diesen Bereich an (5 Tage)',rateTitle:'STUNDENLOHN',rate:'Lohn',rateUnit:'€/Std',saveBtn:'✓ Speichern',
+    swapTitle:'🔄 Schicht Tauschen',swapSub:'Wähle zwei Mitarbeiter + Tage zum Tauschen',emp1:'MITARBEITER 1',emp2:'MITARBEITER 2',day:'TAG',swapBtn:'🔄 Schichten Tauschen',
+    shareTitle:'📤 Dienstplan Teilen',incHours:'Stunden-Spalte',incSummary:'Tagesübersicht',incPayroll:'Lohnabrechnung',printPDF:'🖨️ Drucken / PDF',newTab:'🔗 Neuer Tab',
+    payroll:'💰 Lohnabrechnung',payEmp:'Mitarbeiter',payHrs:'Stunden',payRate:'Lohn',payPay:'Geschätzter Lohn',payTotal:'GESAMT',
+    timeRange:'Zeitraum',duration:'Dauer (Std)',dailyMin:'Tägl. Min:',noFollow:'Nicht folgen:',
+    off:'FREI',bh:'FT',bankHol:'Feiertag',restDay:'Ruhetag',bhPay:'FT-Vergütung',
+    editShift:'✏️ Bearbeiten',swapThis:'🔄 Diese Schicht tauschen',clear:'✕ Löschen',swapMode:'🔄 TAUSCH-MODUS — klicke eine andere Zelle zum Tauschen',
+    toastNameReq:'Namen eingeben!',toastAdded:'hinzugefügt ✓',toastSaved:'Gespeichert ✓',toastAuto:'Dienstplan erstellt ⚡',toastCleared:'Woche gelöscht',toastCopied:'Vorherige Woche kopiert ✓',toastNoPrev:'Keine vorherige Woche!',toastSwapped:'Getauscht ✓',toastCustom:'Individuelle Schicht hinzugefügt ✓',toastExcel:'Excel heruntergeladen ✓',toastLeave:'Urlaubstag!',toastMinShift:'Mindestens 1 Schichttyp erforderlich!',
+    confirmCopy:'Dienstplan der letzten Woche kopieren?',confirmClear:'Woche löschen?',confirmReset:'Alle Daten löschen?',confirmDelEmp:'Mitarbeiter entfernen?',selectEmpFirst:'Zuerst Mitarbeiter auswählen',
+    obTitle:'Intelligente Dienstplanverwaltung',obGo:"Los geht's! 🚀",
+    obSteps:[{icon:'👥',t:'Mitarbeiter Hinzufügen',s:'Verfügbarkeit, Wochenstunden, freie Tage und Stundenlohn'},{icon:'🕐',t:'Schichten Einrichten',s:'Schichttypen erstellen, Clopening-Regeln festlegen'},{icon:'⚡',t:'Auto Dienstplan',s:'Auto drücken — berücksichtigt Verfügbarkeit, Stunden und Urlaub'},{icon:'📅',t:'Urlaub & Individuelle Zeiten',s:'Urlaub im Urlaub-Tab · Zelle klicken für individuelle Zeiten'},{icon:'🔄',t:'Tauschen & Kopieren',s:'Rechtsklick → tauschen · Vorherige Woche mit einem Klick kopieren'},{icon:'💾',t:'Speichern',s:'Als Datei speichern · Wird auch automatisch im Browser gespeichert'}],
+  },
+};
+let lang='en', T=LANGS.en, DAYS=T.days;
+
+function setLang(l){
+  lang=l; T=LANGS[l]; DAYS=T.days;
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('lang-'+l).classList.add('active');
+  T.calDays.forEach((d,i)=>{const el=document.getElementById('cdh'+i);if(el)el.textContent=d;});
+  applyStaticT();
+  renderAll(); saveData();
+}
+
+function applyStaticT(){
+  // Header buttons
+  const hbtns=document.querySelectorAll('.hdr-r .btn');
+  // find by onclick
+  document.querySelectorAll('[onclick]').forEach(el=>{
+    const oc=el.getAttribute('onclick')||'';
+    if(oc.includes('autoSched'))el.textContent=T.auto;
+    else if(oc.includes('copyPrevWeek'))el.textContent=T.copyWeek;
+    else if(oc.includes('openSwapModal'))el.textContent=T.swap;
+    else if(oc.includes('clrWeek'))el.textContent=T.clearWeek;
+    else if(oc.includes('openShare'))el.textContent=T.share;
+    else if(oc.includes('exportExcel'))el.textContent=T.excel;
+    else if(oc.includes('exportData'))el.textContent=T.save;
+    else if(oc.includes('clearAllData'))el.textContent=T.reset;
+    else if(oc.includes('window.print'))el.textContent=T.print;
+  });
+  // Tabs
+  document.getElementById('tab-employees').textContent=T.tabEmp;
+  document.getElementById('tab-shifts').textContent=T.tabShifts;
+  document.getElementById('tab-leave').textContent=T.tabLeave;
+  // Add employee button
+  const addEmpBtn=document.querySelector('.aform .btn-p');if(addEmpBtn)addEmpBtn.textContent=T.addEmp;
+  // Placeholders
+  const nn=document.getElementById('nname');if(nn)nn.placeholder=T.namePh;
+  const nr=document.getElementById('nrole');if(nr)nr.placeholder=T.rolePh;
+  // Add shift button
+  const asb=document.querySelector('.add-shift-btn');if(asb)asb.textContent=T.addShift;
+  // Leave tab
+  const lr=document.querySelector('#tc-leave .stitle');if(lr)lr.textContent=T.leaveReq;
+  const lt=document.querySelector('#tc-leave [style*="Red"]');if(lt)lt.textContent=T.leaveToggle;
+  // Context menu
+  const ctxBtns=document.querySelectorAll('.ctx-btn');
+  if(ctxBtns[0])ctxBtns[0].textContent=T.editShift;
+  if(ctxBtns[1])ctxBtns[1].textContent=T.swapThis;
+  if(ctxBtns[2])ctxBtns[2].textContent=T.clear;
+  // Swap bar text
+  const sbt=document.querySelector('#swapBar div:first-child');if(sbt)sbt.textContent=T.swapMode;
+  // Emp modal static labels
+  const emTitle=document.getElementById('emTitle');if(emTitle)emTitle.textContent=T.empSettings;
+  const emSub=document.getElementById('emSub');if(emSub)emSub.textContent=T.empSub;
+  const lbls={
+    'lbl-name':T.name,'lbl-role':T.role,'lbl-avail':T.availTitle,
+    'lbl-nodays':T.nodaysTitle,'lbl-hrs':T.hrsTitle,'lbl-min':T.minHrs,
+    'lbl-max':T.maxHrs,'lbl-hrsweek':T.hrsWeek,'lbl-hrsnote':T.hrsNote,
+    'lbl-rate-title':T.rateTitle,'lbl-rate':T.rate,'lbl-rateunit':T.rateUnit,
+    'lbl-save':T.saveBtn,'lbl-cancel':T.cancel,
+  };
+  Object.entries(lbls).forEach(([id,txt])=>{const el=document.getElementById(id);if(el)el.textContent=txt;});
+  // Swap modal
+  const swTitle=document.querySelector('#swapOv h3');if(swTitle)swTitle.textContent=T.swapTitle;
+  const swSub=document.querySelector('#swapOv .msub');if(swSub)swSub.textContent=T.swapSub;
+  const sw1h=document.querySelector('#sw1Emps')?.previousElementSibling;if(sw1h)sw1h.textContent=T.emp1;
+  const sw2h=document.querySelector('#sw2Emps')?.previousElementSibling;if(sw2h)sw2h.textContent=T.emp2;
+  document.querySelectorAll('#swapOv .stitle').forEach((el,i)=>{
+    if(i===0)el.textContent=T.emp1;else if(i===1)el.textContent=T.day;
+    else if(i===2)el.textContent=T.emp2;else if(i===3)el.textContent=T.day;
+  });
+  const swBtn=document.querySelector('#swapOv .modal-save');if(swBtn)swBtn.textContent=T.swapBtn;
+  const swCan=document.querySelector('#swapOv .mcancel');if(swCan)swCan.textContent=T.cancel;
+  // Share modal
+  const shTitle=document.querySelector('#shareOv h3');if(shTitle)shTitle.textContent=T.shareTitle;
+  const shLabels=document.querySelectorAll('#shareOv label');
+  if(shLabels[0])shLabels[0].lastChild.textContent=' '+T.incHours;
+  if(shLabels[1])shLabels[1].lastChild.textContent=' '+T.incSummary;
+  if(shLabels[2])shLabels[2].lastChild.textContent=' '+T.incPayroll;
+  const shBtns=document.querySelectorAll('#shareOv .modal-save');
+  if(shBtns[0])shBtns[0].textContent=T.printPDF;
+  if(shBtns[1])shBtns[1].textContent=T.newTab;
+  const shCan=document.querySelector('#shareOv .mcancel');if(shCan)shCan.textContent=T.cancel;
+  // Shift modal static
+  document.querySelectorAll('#smOv .stitle').forEach((el,i)=>{
+    if(i===0)el.textContent=T.shiftType;
+    else if(i===1)el.textContent=T.customHrs;
+    else if(i===2)el.textContent=T.swapWith;
+  });
+  const smLabels=document.querySelectorAll('#smOv .sc-lbl');
+  if(smLabels[0])smLabels[0].textContent=T.start;
+  if(smLabels[1])smLabels[1].textContent=T.end;
+  if(smLabels[2])smLabels[2].textContent=T.dur;
+  const smCustomBtn=document.querySelector('#smOv .modal-save:not(#smSwapBtn)');
+  if(smCustomBtn)smCustomBtn.textContent=T.addCustom;
+  const smClearBtn=document.querySelector('#smOv .pclr');if(smClearBtn)smClearBtn.textContent=T.clearShift;
+  const smCan=document.querySelector('#smOv .mcancel');if(smCan)smCan.textContent=T.cancel;
+  // Payroll title
+  const pt=document.getElementById('payrollTitle');if(pt)pt.textContent=T.payroll;
+  // Onboarding
+  const obSub=document.querySelector('#obOv .msub-ob');if(obSub)obSub.textContent=T.obTitle;
+  const obBtn=document.querySelector('#obOv .modal-save');if(obBtn)obBtn.textContent=T.obGo;
+}
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let wOff=0, calOff=0, nid=9, stNextId=3;
+let shiftTypes=[
+  {id:'e',name:'Early',time:'08:00–16:30',hrs:8,  color:PALETTE[0],bg:PALETTE_BG[0],min:2,max:4,dayMin:[2,2,2,2,2,3,3],dayMax:[4,4,4,4,4,5,5],managerRequired:true,noFollow:[]},
+  {id:'m',name:'Mid',  time:'12:00–20:00',hrs:8,  color:PALETTE[1],bg:PALETTE_BG[1],min:1,max:3,dayMin:[1,1,1,1,1,2,2],dayMax:[3,3,3,3,3,4,4],managerRequired:false,noFollow:[]},
+  {id:'l',name:'Late', time:'15:30–00:00',hrs:8.5,color:PALETTE[2],bg:PALETTE_BG[2],min:2,max:4,dayMin:[2,2,2,2,2,3,3],dayMax:[4,4,4,4,4,5,5],managerRequired:false,noFollow:['e']},
+];
+let emps=[
+  {id:1,name:'Esin Turhan',    role:'Manager',avail:['e','m','l'],nodays:[],minHrs:40,maxHrs:48,rate:0,isManager:true},
+  {id:2,name:'Saif Saiyed',    role:'Staff',avail:['e','m','l'],nodays:[],minHrs:35,maxHrs:40,rate:0,contract:'fulltime',workdays:[0,1,2,3,4]},
+  {id:3,name:'Satish Saghotra',role:'Staff',avail:['e','m'],    nodays:[6],minHrs:28,maxHrs:32,rate:0},
+  {id:4,name:'Claudia G.',     role:'Staff',avail:['e','m','l'],nodays:[],minHrs:35,maxHrs:40,rate:0},
+  {id:5,name:'Raul Soto',      role:'Staff',avail:['e','l'],    nodays:[],minHrs:35,maxHrs:40,rate:0},
+  {id:6,name:'Antonio Macedo', role:'Staff',avail:['m','l'],    nodays:[0],minHrs:20,maxHrs:24,rate:0},
+  {id:7,name:'Lizzie Kent',    role:'Staff',avail:['e','m','l'],nodays:[],minHrs:35,maxHrs:40,rate:0},
+  {id:8,name:'Naomi Collins',  role:'Staff',avail:['e','m','l'],nodays:[],minHrs:35,maxHrs:40,rate:0},
+];
+let sched={}, leaves={};
+let smTgt=null, emTgt=null, swapSel=null; // swapSel={eid,di} for inline swap
+let payrollOpen=false, swModalSel={emp1:null,di1:null,emp2:null,di2:null};
+let smSwapSel={di:null,eid:null};
+
+// ── UTILS ─────────────────────────────────────────────────────────────────────
+function wkDates(off=wOff){
+  const n=new Date(),d=n.getDay(),m=new Date(n);
+  m.setDate(n.getDate()-(d===0?6:d-1)+off*7);m.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i)=>{const x=new Date(m);x.setDate(m.getDate()+i);return x;});
+}
+function wkKey(off=wOff){return wkDates(off)[0].toISOString().slice(0,10);}
+function ds(d){return d.toISOString().slice(0,10);}
+function getSc(){const k=wkKey();if(!sched[k])sched[k]={};return sched[k];}
+function getC(eid,di){return(getSc()[eid]||{})[di]??null;}
+function setC(eid,di,v){const k=wkKey();if(!sched[k])sched[k]={};if(!sched[k][eid])sched[k][eid]={};sched[k][eid][di]=v;}
+function isLv(eid,dstr){return leaves[eid]?.has(dstr)||false;}
+function togLv(eid,dstr){
+  if(!leaves[eid])leaves[eid]=new Set();
+  if(leaves[eid].has(dstr))leaves[eid].delete(dstr);
+  else leaves[eid].add(dstr);
+  wkDates().forEach((d,i)=>{
+    if(ds(d)===dstr){
+      if(isLv(eid,dstr))setC(eid,i,'lv');
+      else if(getC(eid,i)==='lv')setC(eid,i,null);
+    }
+  });
+  renderAll();
+}
+function getShift(id){return shiftTypes.find(s=>s.id===id);}
+function shiftLbl(v){
+  if(!v||v==='o')return'OFF';
+  if(v==='lv')return'LEAVE';
+  if(v==='bh')return'BH';
+  if(typeof v==='object')return v.label;
+  return getShift(v)?.name||v;
+}
+function calcWeekHrs(eid){
+  let t=0;
+  for(let di=0;di<7;di++){
+    const v=getC(eid,di);
+    if(!v)continue;
+    if(typeof v==='object'&&v.hrs){t+=v.hrs;continue;}
+    const s=getShift(v);if(s)t+=s.hrs;
+  }
+  return Math.round(t*10)/10;
+}
+function violatesNoFollow(eid,di,sid){
+  if(di===0)return false;
+  const prev=getC(eid,di-1);
+  if(!prev)return false;
+  const ps=getShift(prev);
+  return!!(ps&&(ps.noFollow||[]).includes(sid));
+}
+
+// ── RENDER ALL ────────────────────────────────────────────────────────────────
+function renderPanel(){
+  const el=document.getElementById('rpanel');
+  if(!el)return;
+
+  // Totals
+  const totalH=Math.round(emps.reduce((a,e)=>a+calcWeekHrs(e.id),0)*10)/10;
+  const totalP=Math.round(emps.reduce((a,e)=>a+(e.rate?calcWeekHrs(e.id)*e.rate:0),0)*100)/100;
+  const budget=emps.reduce((a,e)=>a+((e.maxHrs||40)*( e.rate||0)),0);
+  const budgetPct=budget?Math.min(100,Math.round(totalP/budget*100)):0;
+  const budgetCol=budgetPct>100?'var(--accent2)':budgetPct>85?'var(--accent3)':'var(--accent)';
+
+  // Alerts
+  const alerts=[];
+  const dates=wkDates();
+  // understaffed shifts
+  shiftTypes.forEach(s=>{
+    for(let di=0;di<7;di++){
+      const cnt=emps.filter(e=>getC(e.id,di)===s.id).length;
+      if(cnt<s.min)alerts.push({type:'warn',msg:`${DAYS[di]}: ${s.name} understaffed (${cnt}/${s.min})`});
+      if(s.max&&cnt>s.max)alerts.push({type:'err',msg:`${DAYS[di]}: ${s.name} overstaffed (${cnt}/${s.max})`});
+    }
+  });
+  // overtime
+  emps.forEach(e=>{
+    const w=calcWeekHrs(e.id);
+    if(e.maxHrs&&w>e.maxHrs)alerts.push({type:'err',msg:`${e.name}: overtime (${w}h / max ${e.maxHrs}h)`});
+  });
+  // manager required check
+  shiftTypes.filter(s=>s.managerRequired).forEach(s=>{
+    for(let di=0;di<7;di++){
+      const assigned=emps.filter(e=>getC(e.id,di)===s.id);
+      if(assigned.length>0&&!assigned.some(e=>e.isManager))
+        alerts.push({type:'err',msg:`${DAYS[di]}: ${s.name} needs a manager!`});
+    }
+  });
+  // leave
+  emps.forEach(e=>{
+    if(!leaves[e.id])return;
+    dates.forEach((d,di)=>{
+      if(isLv(e.id,ds(d)))alerts.push({type:'info',msg:`${e.name}: leave on ${DAYS[di]}`});
+    });
+  });
+  // clopening
+  emps.forEach(e=>{
+    for(let di=1;di<7;di++){
+      if(violatesNoFollow(e.id,di,getC(e.id,di)))
+        alerts.push({type:'warn',msg:`${e.name}: clopening ${DAYS[di-1]}→${DAYS[di]}`});
+    }
+  });
+
+  // Fairness score — std dev of hours
+  const hrs=emps.map(e=>calcWeekHrs(e.id));
+  const avg=hrs.reduce((a,b)=>a+b,0)/Math.max(hrs.length,1);
+  const stdDev=Math.sqrt(hrs.reduce((a,h)=>a+(h-avg)**2,0)/Math.max(hrs.length,1));
+  const fairness=Math.max(0,Math.round(100-stdDev*4));
+  const fairCol=fairness>=80?'var(--accent)':fairness>=60?'var(--accent3)':'var(--accent2)';
+  const fairLbl=fairness>=80?'Good':fairness>=60?'Fair':'Poor';
+  const circumference=2*Math.PI*20;
+  const dash=circumference*(fairness/100);
+
+  // Shift distribution
+  let total=0;const distMap={};
+  shiftTypes.forEach(s=>{distMap[s.id]=0;});
+  emps.forEach(e=>{for(let di=0;di<7;di++){const v=getC(e.id,di);if(v&&distMap[v]!==undefined){distMap[v]++;total++;}}});
+  const distRows=shiftTypes.map(s=>{
+    const pct=total?Math.round(distMap[s.id]/total*100):0;
+    return`<div class="dist-row"><span class="dist-lbl" style="color:${s.color}">${s.name}</span><div class="dist-bar-wrap"><div class="dist-bar" style="width:${pct}%;background:${s.color}"></div></div><span class="dist-pct">${pct}%</span></div>`;
+  }).join('');
+
+  const errCount=alerts.filter(a=>a.type==='err').length;
+  const warnCount=alerts.filter(a=>a.type==='warn').length;
+  const alertDotColor=a=>a.type==='err'?'var(--accent2)':a.type==='warn'?'var(--accent3)':'var(--accent4)';
+
+  el.innerHTML=`
+    <!-- WEEK OVERVIEW -->
+    <div class="rp-section">
+      <div class="rp-title">Week Overview</div>
+      <div class="rp-stat"><span class="rp-stat-lbl">Total Hours</span><span class="rp-stat-val" style="color:var(--accent);font-size:18px;font-family:Syne,sans-serif">${totalH}h</span></div>
+      ${totalP?`<div class="rp-stat"><span class="rp-stat-lbl">Payroll</span><span class="rp-stat-val" style="color:var(--accent3)">£${totalP.toFixed(2)}</span></div>`:''}
+      ${budget?`<div style="margin-top:4px"><div style="display:flex;justify-content:space-between;font-size:8px;color:var(--muted);margin-bottom:3px"><span>Budget</span><span style="color:${budgetCol}">£${totalP.toFixed(0)} / £${budget.toFixed(0)}</span></div><div class="rp-bar-wrap"><div class="rp-bar" style="width:${budgetPct}%;background:${budgetCol}"></div></div></div>`:''}
+    </div>
+
+    <!-- ALERTS -->
+    <div class="rp-section">
+      <div class="rp-title" style="display:flex;align-items:center;justify-content:space-between">
+        <span>Alerts</span>
+        ${errCount+warnCount>0?`<span style="background:var(--accent2);color:#000;border-radius:10px;padding:1px 6px;font-size:8px">${errCount+warnCount}</span>`:'<span style="color:var(--accent);font-size:8px">✓ All good</span>'}
+      </div>
+      ${alerts.length?alerts.slice(0,6).map(a=>`<div class="alert-item"><div class="alert-dot" style="background:${alertDotColor(a)}"></div><span style="color:var(--text)">${a.msg}</span></div>`).join('')+
+        (alerts.length>6?`<div style="font-size:8px;color:var(--muted);margin-top:3px">+${alerts.length-6} more</div>`:'')
+      :'<div style="font-size:9px;color:var(--muted)">No issues this week</div>'}
+    </div>
+
+    <!-- FAIRNESS -->
+    <div class="rp-section">
+      <div class="rp-title">Fairness Score</div>
+      <div class="fairness-wrap">
+        <div class="fairness-ring">
+          <svg width="52" height="52" viewBox="0 0 52 52">
+            <circle cx="26" cy="26" r="20" fill="none" stroke="var(--border)" stroke-width="5"/>
+            <circle cx="26" cy="26" r="20" fill="none" stroke="${fairCol}" stroke-width="5"
+              stroke-dasharray="${dash} ${circumference}" stroke-linecap="round"/>
+          </svg>
+          <div class="fairness-pct" style="color:${fairCol}">${fairness}%</div>
+        </div>
+        <div>
+          <div style="font-size:11px;font-weight:600;color:${fairCol}">${fairLbl}</div>
+          <div style="font-size:8px;color:var(--muted);margin-top:2px">Hours distribution<br>among staff</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SHIFT DISTRIBUTION -->
+    <div class="rp-section">
+      <div class="rp-title">Shift Distribution</div>
+      ${distRows}
+    </div>
+
+    <!-- QUICK ACTIONS -->
+    <div class="rp-section">
+      <div class="rp-title">Quick Actions</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <button onclick="exportExcel()" style="display:flex;align-items:center;gap:7px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:5px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px;color:var(--text);transition:all .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">📊 Export CSV</button>
+        <button onclick="openShare()" style="display:flex;align-items:center;gap:7px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:5px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px;color:var(--text);transition:all .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">📤 Share / Print</button>
+        <button onclick="copyPrevWeek()" style="display:flex;align-items:center;gap:7px;padding:6px 8px;background:var(--bg);border:1px solid var(--border);border-radius:5px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px;color:var(--text);transition:all .15s" onmouseover="this.style.borderColor='var(--accent)'" onmouseout="this.style.borderColor='var(--border)'">📋 Copy Last Week</button>
+        <button onclick="autoSched()" style="display:flex;align-items:center;gap:7px;padding:6px 8px;background:var(--bg);border:1px solid var(--accent)33;border-radius:5px;cursor:pointer;font-family:DM Mono,monospace;font-size:9px;color:var(--accent);transition:all .15s" onmouseover="this.style.background='var(--accent)22'" onmouseout="this.style.background='var(--bg)'">⚡ Auto Schedule</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderAll(){
+  renderWL();renderElist();renderShiftList();renderTable();renderSum();renderPayroll();renderLeave();renderCal();updateLSel();renderPanel();
+  saveData();
+}
+
+function renderWL(){
+  const d=wkDates();const f=x=>`${x.getDate()} ${x.toLocaleString(T.locale,{month:'short'})}`;
+  document.getElementById('wlbl').textContent=`${f(d[0])} – ${f(d[6])} ${d[0].getFullYear()}`;
+}
+
+// ── SHIFT LIST ────────────────────────────────────────────────────────────────
+function renderShiftList(){
+  document.getElementById('shiftList').innerHTML=shiftTypes.map(s=>`
+    <div class="shift-card" style="border-color:${s.color}33">
+      <div class="sc-top">
+        <div class="sc-color" style="background:${s.color}" onclick="openColorPicker('${s.id}',this)"></div>
+        <input class="sc-name-inp" value="${s.name}" style="color:${s.color}" onchange="updShift('${s.id}','name',this.value)">
+        <button class="sc-del" onclick="delShift('${s.id}')">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:5px">
+        <div><div class="sc-lbl">Time range</div><input class="sc-inp" value="${s.time}" onchange="updShift('${s.id}','time',this.value)" placeholder="08:00–16:30"></div>
+        <div><div class="sc-lbl">Duration (hrs)</div><input class="sc-inp" type="number" value="${s.hrs}" step=".5" min=".5" max="16" onchange="updShift('${s.id}','hrs',parseFloat(this.value))" style="color:${s.color}"></div>
+      </div>
+      <div style="margin-bottom:7px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">
+          <span class="sc-lbl" style="font-size:8px;color:var(--muted)">Staff per day</span>
+          <label style="display:flex;align-items:center;gap:4px;cursor:pointer;font-size:8px;color:${s.managerRequired?'var(--accent3)':'var(--muted)'}">
+            <input type="checkbox" ${s.managerRequired?'checked':''} style="accent-color:var(--accent3)" onchange="updShift('${s.id}','managerRequired',this.checked)">
+            👔 Manager required
+          </label>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:3px">
+          ${DAYS.map((d,i)=>`<div style="text-align:center;font-size:7px;color:var(--muted)">${d}</div>`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:2px">
+          ${DAYS.map((d,i)=>`<input type="number" min="0" max="20" value="${(s.dayMin||[])[i]??s.min}" style="width:100%;background:var(--surface);border:1px solid var(--accent3)33;color:var(--accent3);padding:2px 1px;border-radius:3px;font-family:DM Mono,monospace;font-size:8px;text-align:center" title="${d} min" onchange="updDayVal('${s.id}','dayMin',${i},parseInt(this.value))">`).join('')}
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:2px">
+          ${DAYS.map((d,i)=>`<input type="number" min="0" max="99" value="${(s.dayMax||[])[i]??s.max??''}" placeholder="∞" style="width:100%;background:var(--surface);border:1px solid var(--accent4)33;color:var(--accent4);padding:2px 1px;border-radius:3px;font-family:DM Mono,monospace;font-size:8px;text-align:center" title="${d} max" onchange="updDayVal('${s.id}','dayMax',${i},this.value?parseInt(this.value):null)">`).join('')}
+        </div>
+        <div style="display:flex;gap:10px;margin-top:2px;font-size:7px;color:var(--muted)"><span style="color:var(--accent3)">▲ min staff</span><span style="color:var(--accent4)">▼ max staff</span></div>
+      </div>
+      <div>
+        <div class="sc-lbl" style="margin-bottom:3px">Cannot follow next day:</div>
+        <div style="display:flex;gap:3px;flex-wrap:wrap">
+          ${shiftTypes.filter(x=>x.id!==s.id).map(x=>{
+            const on=(s.noFollow||[]).includes(x.id);
+            return`<button style="padding:2px 6px;border-radius:3px;border:1px solid ${on?x.color+'55':'var(--border)'};background:${on?x.bg:'transparent'};color:${on?x.color:'var(--muted)'};cursor:pointer;font-family:DM Mono,monospace;font-size:8px" onclick="togNoFollow('${s.id}','${x.id}')">${x.name}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updShift(id,key,val){const s=shiftTypes.find(x=>x.id===id);if(s){s[key]=val;renderAll();}}
+function updDayVal(sid,key,di,val){
+  const s=shiftTypes.find(x=>x.id===sid);if(!s)return;
+  if(!s[key])s[key]=[...Array(7)].map((_,i)=>key==='dayMin'?s.min:(s.max||null));
+  s[key][di]=val;
+  // update global min/max to be the max of all days for auto schedule fallback
+  if(key==='dayMin')s.min=Math.max(...s.dayMin.filter(x=>x!=null));
+  if(key==='dayMax')s.max=Math.max(...s.dayMax.filter(x=>x!=null))||null;
+  renderSum();renderPanel();saveData();
+}
+function togNoFollow(sid,tid){
+  const s=shiftTypes.find(x=>x.id===sid);if(!s)return;
+  if(!s.noFollow)s.noFollow=[];
+  if(s.noFollow.includes(tid))s.noFollow=s.noFollow.filter(x=>x!==tid);
+  else s.noFollow.push(tid);
+  renderShiftList();
+}
+function addShift(){
+  const ci=stNextId%PALETTE.length;const id='s'+stNextId++;
+  shiftTypes.push({id,name:'New Shift',time:'09:00–17:00',hrs:8,color:PALETTE[ci],bg:PALETTE_BG[ci],min:1,noFollow:[]});
+  emps.forEach(e=>{if(!e.avail.includes(id))e.avail.push(id);});
+  renderAll();
+  setTimeout(()=>{const ins=document.querySelectorAll('.sc-name-inp');if(ins.length){ins[ins.length-1].focus();ins[ins.length-1].select();}},50);
+}
+function delShift(id){
+  if(shiftTypes.length<=1){toast(T.toastMinShift);return;}
+  shiftTypes=shiftTypes.filter(s=>s.id!==id);
+  emps.forEach(e=>{e.avail=e.avail.filter(a=>a!==id);});
+  renderAll();
+}
+function openColorPicker(sid,el){
+  document.querySelectorAll('.cp-pop').forEach(p=>p.remove());
+  const pop=document.createElement('div');
+  pop.className='cp-pop';
+  pop.style.cssText='position:absolute;top:16px;left:0;z-index:500;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:7px;display:flex;flex-wrap:wrap;gap:4px;width:120px;box-shadow:0 8px 24px #000c';
+  PALETTE.forEach((c,i)=>{
+    const d=document.createElement('div');
+    d.style.cssText=`width:18px;height:18px;border-radius:50%;background:${c};cursor:pointer;transition:transform .12s`;
+    d.onmouseenter=()=>d.style.transform='scale(1.2)';
+    d.onmouseleave=()=>d.style.transform='scale(1)';
+    d.onclick=ev=>{ev.stopPropagation();const s=shiftTypes.find(x=>x.id===sid);if(s){s.color=c;s.bg=PALETTE_BG[i];}pop.remove();renderAll();};
+    pop.appendChild(d);
+  });
+  el.parentElement.style.position='relative';
+  el.parentElement.appendChild(pop);
+  setTimeout(()=>document.addEventListener('click',()=>pop.remove(),{once:true}),0);
+}
+
+// ── EMPLOYEES ─────────────────────────────────────────────────────────────────
+function renderElist(){
+  document.getElementById('elist').innerHTML=emps.map((e,idx)=>{
+    const aTags=shiftTypes.filter(s=>e.avail.includes(s.id))
+      .map(s=>`<span class="etag" style="background:${s.bg};color:${s.color};border:1px solid ${s.color}33">${s.name}</span>`).join('');
+    const hTag=(e.minHrs||e.maxHrs)?`<span class="etag" style="background:#1a2a1a;color:var(--accent3);border:1px solid var(--accent3)33">${e.minHrs||0}–${e.maxHrs||'∞'}h</span>`:'';
+    const ndTag=(e.nodays||[]).length?`<span class="etag" style="background:#2a1a1a;color:var(--accent2);border:1px solid var(--accent2)33">${(e.nodays||[]).map(d=>DAYS[d]).join(' ')}</span>`:'';
+    return`<div class="ecard">
+      <div class="einfo">
+        <div class="ename" style="color:${ec(idx)}">${e.name}${e.isManager?' <span style="font-size:8px;background:var(--accent3)22;color:var(--accent3);border:1px solid var(--accent3)33;border-radius:3px;padding:0 4px">MGR</span>':''}</div>
+        <div class="erole">${e.role||'—'} ${e.contract&&e.contract!=='fulltime'?`<span style="font-size:7px;background:#1a2a3a;color:var(--accent4);border:1px solid var(--accent4)33;border-radius:3px;padding:0 4px">${CONTRACT_PRESETS[e.contract]?.label||e.contract}</span>`:''}</div>
+        <div class="etags">${aTags}${hTag}${ndTag}</div>
+      </div>
+      <div class="ebtns">
+        <button class="ib" onclick="openEM(${e.id})">✏️</button>
+        <button class="ib del" onclick="delEmp(${e.id})">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  updateLSel();
+}
+function addEmp(){
+  const n=document.getElementById('nname').value.trim();
+  const r=document.getElementById('nrole').value.trim();
+  if(!n){toast(T.toastNameReq);return;}
+  emps.push({id:nid++,name:n,role:r,avail:shiftTypes.map(s=>s.id),nodays:[],minHrs:35,maxHrs:40,rate:0});
+  document.getElementById('nname').value='';document.getElementById('nrole').value='';
+  renderAll();toast(`${n} ${T.toastAdded}`);
+}
+function delEmp(id){if(confirm(T.confirmDelEmp)){emps=emps.filter(e=>e.id!==id);renderAll();}}
+
+// ── EMP MODAL ─────────────────────────────────────────────────────────────────
+// Contract type presets
+const CONTRACT_PRESETS={
+  'fulltime':{label:'Full-time (5d)',days:[0,1,2,3,4],minHrs:35,maxHrs:40},
+  'parttime':{label:'Part-time (3d)',days:[0,1,2],minHrs:20,maxHrs:24},
+  'weekends':{label:'Weekends only',days:[5,6],minHrs:14,maxHrs:16},
+  'custom':{label:'Custom',days:null},
+};
+
+function setContract(type){
+  // highlight active button
+  document.querySelectorAll('[id^="ct-"]').forEach(b=>{
+    b.classList.remove('nd-on');
+    b.style.background='var(--bg)';b.style.color='var(--muted)';b.style.border='1px solid var(--border)';
+  });
+  const btn=document.getElementById('ct-'+type);
+  if(btn){btn.classList.add('nd-on');btn.style.background='#1a2a3a';btn.style.color='var(--accent4)';btn.style.border='1px solid var(--accent4)44';}
+
+  const preset=CONTRACT_PRESETS[type];
+  const wrap=document.getElementById('em-workdays-wrap');
+
+  if(type==='custom'){
+    wrap.style.display='block';
+    renderWorkdayPicker(null);
+  } else {
+    wrap.style.display='none';
+    if(preset.days){
+      // set nodays to opposite of working days
+      const e=emps.find(x=>x.id===emTgt);if(!e)return;
+      e.contract=type;
+      e.workdays=preset.days;
+      e.nodays=[0,1,2,3,4,5,6].filter(d=>!preset.days.includes(d));
+      // update noday buttons
+      DAYS.forEach((d,i)=>{
+        const b=document.getElementById('nd-'+i);
+        if(b){b.className=`tog ${e.nodays.includes(i)?'nd-on':''}`;}
+      });
+      // suggest hours
+      if(preset.minHrs){
+        document.getElementById('em-minHrs').value=preset.minHrs;
+        document.getElementById('em-maxHrs').value=preset.maxHrs;
+      }
+    }
+  }
+}
+
+function renderWorkdayPicker(selectedDays){
+  const e=emps.find(x=>x.id===emTgt);if(!e)return;
+  const current=e.workdays||[0,1,2,3,4];
+  document.getElementById('em-workdays').innerHTML=DAYS.map((d,i)=>{
+    const on=current.includes(i);
+    return`<button onclick="togWorkday(${i})" id="wd-${i}" style="
+      padding:4px 8px;border-radius:4px;border:1px solid ${on?'var(--accent4)44':'var(--border)'};
+      background:${on?'#1a2a3a':'var(--bg)'};color:${on?'var(--accent4)':'var(--muted)'};
+      cursor:pointer;font-family:DM Mono,monospace;font-size:9px;transition:all .15s">${d}</button>`;
+  }).join('');
+}
+
+function togWorkday(i){
+  const e=emps.find(x=>x.id===emTgt);if(!e)return;
+  if(!e.workdays)e.workdays=[0,1,2,3,4];
+  if(e.workdays.includes(i))e.workdays=e.workdays.filter(d=>d!==i);
+  else e.workdays.push(i);
+  e.nodays=[0,1,2,3,4,5,6].filter(d=>!e.workdays.includes(d));
+  renderWorkdayPicker();
+  // update noday buttons
+  DAYS.forEach((d,idx)=>{
+    const b=document.getElementById('nd-'+idx);
+    if(b)b.className=`tog ${e.nodays.includes(idx)?'nd-on':''}`;
+  });
+}
+
+function openEM(eid){
+  emTgt=eid;const e=emps.find(x=>x.id===eid);
+  document.getElementById('em-name').value=e.name;
+  document.getElementById('em-role').value=e.role||'';
+  document.getElementById('em-minHrs').value=e.minHrs||'';
+  document.getElementById('em-maxHrs').value=e.maxHrs||'';
+  document.getElementById('em-rate').value=e.rate||'';
+  // avail toggles
+  const mgr=document.getElementById('em-isManager');
+  if(mgr)mgr.checked=e.isManager||false;
+  // contract type
+  document.querySelectorAll('[id^="ct-"]').forEach(b=>{
+    b.classList.remove('nd-on');
+    b.style.background='var(--bg)';b.style.color='var(--muted)';b.style.border='1px solid var(--border)';
+  });
+  const ct=e.contract||'fulltime';
+  const ctBtn=document.getElementById('ct-'+ct);
+  if(ctBtn){ctBtn.classList.add('nd-on');ctBtn.style.background='#1a2a3a';ctBtn.style.color='var(--accent4)';ctBtn.style.border='1px solid var(--accent4)44';}
+  const wrap=document.getElementById('em-workdays-wrap');
+  if(ct==='custom'){wrap.style.display='block';renderWorkdayPicker();}
+  else wrap.style.display='none';
+  document.getElementById('em-avail').innerHTML=shiftTypes.map(s=>{
+    const on=e.avail.includes(s.id);
+    return`<button class="tog" id="av-${s.id}" style="background:${on?s.bg:'var(--bg)'};color:${on?s.color:'var(--muted)'};border:1px solid ${on?s.color+'55':'var(--border)'}" onclick="togAv('${s.id}','${s.color}','${s.bg}')">${on?'✓ ':''} ${s.name}</button>`;
+  }).join('');
+  // nodays
+  document.getElementById('em-nodays').innerHTML=DAYS.map((d,i)=>{
+    const on=(e.nodays||[]).includes(i);
+    return`<button class="tog ${on?'nd-on':''}" id="nd-${i}" onclick="togNd(${i})">${d}</button>`;
+  }).join('');
+  document.getElementById('emOv').classList.add('on');
+}
+function togAv(sid,color,bg){
+  const e=emps.find(x=>x.id===emTgt);if(!e)return;
+  if(e.avail.includes(sid))e.avail=e.avail.filter(a=>a!==sid);
+  else e.avail.push(sid);
+  const on=e.avail.includes(sid);
+  const b=document.getElementById('av-'+sid);
+  b.style.background=on?bg:'var(--bg)';b.style.color=on?color:'var(--muted)';
+  b.style.border=`1px solid ${on?color+'55':'var(--border)'}`;
+  b.textContent=(on?'✓ ':' ')+shiftTypes.find(s=>s.id===sid)?.name||sid;
+  renderElist();
+}
+function togNd(i){
+  const e=emps.find(x=>x.id===emTgt);if(!e)return;
+  if(!e.nodays)e.nodays=[];
+  if(e.nodays.includes(i))e.nodays=e.nodays.filter(d=>d!==i);
+  else e.nodays.push(i);
+  const b=document.getElementById('nd-'+i);
+  b.className=`tog ${e.nodays.includes(i)?'nd-on':''}`;
+  renderElist();
+}
+function saveEM(){
+  const e=emps.find(x=>x.id===emTgt);if(!e)return;
+  const n=document.getElementById('em-name').value.trim();if(n)e.name=n;
+  e.role=document.getElementById('em-role').value.trim();
+  const mgrEl=document.getElementById('em-isManager');
+  if(mgrEl)e.isManager=mgrEl.checked;
+  // contract already saved live via setContract/togWorkday
+  const mn=document.getElementById('em-minHrs').value;e.minHrs=mn?parseFloat(mn):null;
+  const mx=document.getElementById('em-maxHrs').value;e.maxHrs=mx?parseFloat(mx):null;
+  const rt=document.getElementById('em-rate').value;e.rate=rt?parseFloat(rt):0;
+  closeEM();renderAll();toast(T.toastSaved);
+}
+function closeEM(){document.getElementById('emOv').classList.remove('on');emTgt=null;}
+
+// ── LEAVE ─────────────────────────────────────────────────────────────────────
+function updateLSel(){
+  const sel=document.getElementById('lsel');const cur=sel.value;
+  sel.innerHTML=emps.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  if(cur)sel.value=cur;
+}
+function renderLeave(){
+  const entries=[];
+  emps.forEach(e=>{if(leaves[e.id])leaves[e.id].forEach(d=>entries.push({e,d}));});
+  entries.sort((a,b)=>a.d.localeCompare(b.d));
+  const ll=document.getElementById('llist');
+  if(!entries.length){ll.innerHTML='<div style="padding:11px;font-size:9px;color:var(--muted)">No leave requests yet.</div>';return;}
+  ll.innerHTML='<div style="padding:6px 10px;font-size:8px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">All Leave</div>'+
+    '<div style="padding:0 8px 8px">'+entries.map(({e,d})=>{
+      const dt=new Date(d);const lbl=`${dt.getDate()} ${dt.toLocaleString(T.locale,{month:'long',year:'numeric'})}`;
+      return`<div class="litem"><span>${e.name}<br><span style="opacity:.6">${lbl}</span></span><button class="lrm" onclick="togLv(${e.id},'${d}')">✕</button></div>`;
+    }).join('')+'</div>';
+}
+function renderCal(){
+  const eid=parseInt(document.getElementById('lsel').value)||emps[0]?.id;if(!eid)return;
+  const today=new Date();today.setHours(0,0,0,0);
+  const base=new Date(today.getFullYear(),today.getMonth()+calOff,1);
+  const y=base.getFullYear(),mo=base.getMonth();
+  document.getElementById('calMonth').textContent=base.toLocaleString(T.locale,{month:'long',year:'numeric'});
+  const dow=new Date(y,mo,1).getDay();const off=dow===0?6:dow-1;
+  const dim=new Date(y,mo+1,0).getDate();
+  let h='';
+  for(let i=0;i<off;i++)h+='<div class="cday other"></div>';
+  for(let d=1;d<=dim;d++){
+    const date=new Date(y,mo,d);const dstr=ds(date);
+    const isT=date.getTime()===today.getTime();
+    h+=`<div class="cday ${isT?'today':''} ${isLv(eid,dstr)?'leave':''}" onclick="togLv(${eid},'${dstr}')">${d}</div>`;
+  }
+  document.getElementById('calDays').innerHTML=h;
+}
+function chCal(d){calOff+=d;renderCal();}
+
+// ── TABLE ─────────────────────────────────────────────────────────────────────
+function renderTable(){
+  const dates=wkDates();const today=new Date();today.setHours(0,0,0,0);
+  let h='<thead><tr><th>EMPLOYEE</th>';
+  dates.forEach((d,i)=>{
+    const isT=d.getTime()===today.getTime();
+    h+=`<th class="${isT?'today-col':''}" style="cursor:pointer" onclick="openSM_day(${i})" title="Click to assign">
+      ${DAYS[i]}<br><span style="font-size:10px;color:${isT?'var(--accent)':'var(--text)'}">${d.getDate()}</span>
+    </th>`;
+  });
+  h+=`<th>${T.hrsCol}</th></tr></thead><tbody>`;
+  emps.forEach((e,eidx)=>{
+    h+=`<tr><td><span style="color:${ec(eidx)};font-weight:500">${e.name}</span><br><span style="font-size:7px;color:var(--muted)">${e.role||''}</span></td>`;
+    dates.forEach((d,di)=>{
+      const dstr=ds(d);const onLv=isLv(e.id,dstr);const isNd=(e.nodays||[]).includes(di);
+      const val=onLv?'lv':getC(e.id,di);
+      const isSel=swapSel&&swapSel.eid===e.id&&swapSel.di===di;
+      if(val==='lv'){
+        h+=`<td><button class="cb cb-lv">${T.offLeave.split('/')[1]||'LEAVE'}</button></td>`;
+      } else if(val==='o'){
+        h+=`<td><button class="cb cb-off ${isSel?'swap-sel':''}" onclick="cellClick(${e.id},${di},event)" oncontextmenu="cellCtx(${e.id},${di},event)">${T.off}</button></td>`;
+      } else if(val==='bh'){
+        h+=`<td><button class="cb cb-bh ${isSel?'swap-sel':''}" onclick="cellClick(${e.id},${di},event)" oncontextmenu="cellCtx(${e.id},${di},event)">${T.bh}</button></td>`;
+      } else if(val&&typeof val==='object'){
+        h+=`<td><button class="cb ${isSel?'swap-sel':''}" style="background:#1a2535;color:var(--accent4);border-color:var(--accent4)22" onclick="cellClick(${e.id},${di},event)" oncontextmenu="cellCtx(${e.id},${di},event)">${val.label}<br><span class="stime">${val.hrs}h</span></button></td>`;
+      } else if(val&&getShift(val)){
+        const s=getShift(val);const warn=violatesNoFollow(e.id,di,val);
+        const warnBadge=warn?`<span style="font-size:7px;background:var(--accent2);color:#000;border-radius:2px;padding:0 2px">⚠️clopening</span>`:'';
+        h+=`<td><button class="cb ${isSel?'swap-sel':''}" style="background:${s.bg};color:${s.color};border-color:${warn?'var(--accent2)':s.color+'22'}" onclick="cellClick(${e.id},${di},event)" oncontextmenu="cellCtx(${e.id},${di},event)">${s.name}<br><span class="stime">${s.time}</span>${warnBadge}</button></td>`;
+      } else if(isNd){
+        h+=`<td><button class="cb cb-nd" title="Cannot work ${DAYS[di]}">—</button></td>`;
+      } else {
+        h+=`<td><button class="cb cb-em ${isSel?'swap-sel':''}" onclick="cellClick(${e.id},${di},event)" oncontextmenu="cellCtx(${e.id},${di},event)">+</button></td>`;
+      }
+    });
+    // hours
+    const w=calcWeekHrs(e.id);const minH=e.minHrs||null,maxH=e.maxHrs||null;
+    let col='var(--accent3)',pct=50;
+    if(maxH){pct=Math.min(100,Math.round(w/maxH*100));col=w>maxH?'var(--accent2)':w>=(minH||0)?'var(--accent)':'var(--accent3)';}
+    h+=`<td><div class="hrs-cell"><span class="hrs-num" style="color:${col}">${w}</span>${minH||maxH?`<span class="hrs-tgt">${minH||0}–${maxH||'∞'}h</span>`:''}
+      <div class="hrs-bar-wrap"><div class="hrs-bar" style="width:${pct}%;background:${col}"></div></div></div></td>`;
+    h+='</tr>';
+  });
+  h+='</tbody>';
+  document.getElementById('st').innerHTML=h;
+}
+
+// ── SUMMARY ───────────────────────────────────────────────────────────────────
+function renderSum(){
+  let h='<thead><tr><th>SUMMARY</th>';
+  DAYS.forEach(d=>h+=`<th>${d}</th>`);
+  h+='<th>—</th></tr></thead><tbody>';
+  shiftTypes.forEach(s=>{
+    const mgrIcon=s.managerRequired?' 👔':'';
+    h+=`<tr><td><span style="display:inline-block;padding:1px 5px;border-radius:3px;font-size:7px;background:${s.bg};color:${s.color};border:1px solid ${s.color}33">${s.name}</span>${mgrIcon}</td>`;
+    for(let di=0;di<7;di++){
+      const cnt=emps.filter(e=>getC(e.id,di)===s.id).length;
+      const minV=(s.dayMin&&s.dayMin[di]!=null)?s.dayMin[di]:s.min;
+      const maxV=(s.dayMax&&s.dayMax[di]!=null)?s.dayMax[di]:s.max;
+      const over=maxV&&cnt>maxV; const under=cnt<minV;
+      // check manager present if required
+      const hasMgr=!s.managerRequired||emps.some(e=>e.isManager&&getC(e.id,di)===s.id);
+      const mgrWarn=s.managerRequired&&!hasMgr&&cnt>0?'👔':'';
+      h+=`<td class="${over||under?'low':'ok'}" title="min ${minV} max ${maxV||'∞'}">${cnt}/${minV}${over?' ⚠':''}${mgrWarn}</td>`;
+    }
+    h+='<td></td></tr>';
+  });
+  h+=`<tr><td style="color:var(--muted)">${T.offLeave}</td>`;
+  const dates=wkDates();
+  for(let di=0;di<7;di++){const cnt=emps.filter(e=>['o','lv'].includes(getC(e.id,di))||isLv(e.id,ds(dates[di]))).length;h+=`<td style="color:var(--muted)">${cnt}</td>`;}
+  h+='<td></td></tr></tbody>';
+  document.getElementById('sumt').innerHTML=h;
+}
+
+// ── PAYROLL ───────────────────────────────────────────────────────────────────
+function togPayroll(){
+  payrollOpen=!payrollOpen;
+  document.getElementById('payrollBody').style.display=payrollOpen?'block':'none';
+  document.getElementById('payrollChevron').textContent=payrollOpen?'▼':'▶';
+  if(payrollOpen)renderPayroll();
+}
+function renderPayroll(){
+  let totalH=0,totalP=0;
+  emps.forEach(e=>{totalH+=calcWeekHrs(e.id);if(e.rate)totalP+=calcWeekHrs(e.id)*e.rate;});
+  totalH=Math.round(totalH*10)/10;totalP=Math.round(totalP*100)/100;
+  document.getElementById('payrollSummary').textContent=`${totalH}h total${totalP?' · £'+totalP.toFixed(2):''}`;
+  if(!payrollOpen)return;
+  let h=`<thead><tr><th>${T.payEmp}</th><th>${T.payHrs}</th><th>Min–Max</th><th>${T.payRate}</th><th>${T.payPay}</th></tr></thead><tbody>`;
+  emps.forEach(e=>{
+    const w=calcWeekHrs(e.id);const pay=e.rate?Math.round(w*e.rate*100)/100:null;
+    const inR=e.minHrs&&e.maxHrs&&w>=e.minHrs&&w<=e.maxHrs;const ov=e.maxHrs&&w>e.maxHrs;
+    const col=ov?'var(--accent2)':inR?'var(--accent)':'var(--accent3)';
+    h+=`<tr><td>${e.name}<span style="display:block;font-size:7px;color:var(--muted)">${e.role||''}</span></td>
+      <td style="color:${col};font-weight:600">${w}h</td>
+      <td style="color:var(--muted)">${e.minHrs||'—'}–${e.maxHrs||'—'}h</td>
+      <td style="color:var(--accent4)">${e.rate?'£'+e.rate:'—'}</td>
+      <td style="color:var(--accent3);font-weight:500">${pay?'£'+pay.toFixed(2):'—'}</td></tr>`;
+  });
+  h+=`<tr><td style="color:var(--accent)">${T.payTotal}</td><td style="color:var(--accent)">${totalH}h</td><td></td><td></td><td style="color:var(--accent3)">${totalP?'£'+totalP.toFixed(2):'—'}</td></tr></tbody>`;
+  document.getElementById('muht').innerHTML=h;
+}
+
+// ── CELL CLICK & CONTEXT MENU ─────────────────────────────────────────────────
+let ctxTgt=null;
+function cellClick(eid,di,event){
+  if(swapSel){
+    if(swapSel.eid===eid&&swapSel.di===di){cancelSwapMode();return;}
+    // complete swap
+    const v1=getC(swapSel.eid,swapSel.di),v2=getC(eid,di);
+    setC(swapSel.eid,swapSel.di,v2);setC(eid,di,v1);
+    cancelSwapMode();renderAll();toast('Shifts swapped ✓');
+    return;
+  }
+  openSM(eid,di);
+}
+function cellCtx(eid,di,event){
+  event.preventDefault();
+  closeCtx();
+  ctxTgt={eid,di};
+  const e=emps.find(x=>x.id===eid);
+  const v=getC(eid,di);
+  document.getElementById('ctxTitle').textContent=`${e.name} · ${DAYS[di]} · ${shiftLbl(v)}`;
+  const m=document.getElementById('ctxMenu');
+  m.style.left=Math.min(event.clientX,window.innerWidth-170)+'px';
+  m.style.top=Math.min(event.clientY,window.innerHeight-120)+'px';
+  m.style.display='block';
+}
+function closeCtx(){document.getElementById('ctxMenu').style.display='none';ctxTgt=null;}
+function ctxEdit(){if(!ctxTgt)return;closeCtx();openSM(ctxTgt.eid,ctxTgt.di);}
+function ctxSwapStart(){
+  if(!ctxTgt)return;closeCtx();
+  swapSel={eid:ctxTgt.eid,di:ctxTgt.di};
+  const e=emps.find(x=>x.id===swapSel.eid);
+  document.getElementById('swapBarInfo').textContent=`${e.name} · ${DAYS[swapSel.di]} · ${shiftLbl(getC(swapSel.eid,swapSel.di))}`;
+  document.getElementById('swapBar').classList.add('on');
+  renderTable();
+}
+function ctxClear(){if(!ctxTgt)return;setC(ctxTgt.eid,ctxTgt.di,null);closeCtx();renderAll();}
+function cancelSwapMode(){
+  swapSel=null;
+  document.getElementById('swapBar').classList.remove('on');
+  renderTable();
+}
+
+// ── SHIFT MODAL ───────────────────────────────────────────────────────────────
+function openSM(eid,di){
+  const dates=wkDates();const dstr=ds(dates[di]);
+  if(isLv(eid,dstr)){toast(T.toastLeave);return;}
+  smTgt={eid,di};
+  const e=emps.find(x=>x.id===eid);
+  const cur=getC(eid,di);
+  document.getElementById('smT').textContent=e.name;
+  document.getElementById('smS').textContent=`${DAYS[di]}, ${dates[di].getDate()} ${dates[di].toLocaleString(T.locale,{month:'long'})}`;
+  // shift type rows
+  const g=document.getElementById('smG');
+  const rows=shiftTypes.map(s=>{
+    const isA=cur===s.id;const canDo=e.avail.includes(s.id);
+    const clop=di>0&&(()=>{const pv=getC(eid,di-1);const ps=pv?getShift(pv):null;return ps&&(ps.noFollow||[]).includes(s.id);})();
+    return`<button onclick="pickS('${s.id}')" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;border-radius:6px;cursor:pointer;border:2px solid ${isA?s.color:clop?'var(--accent2)':s.color+'33'};background:${isA?s.bg+'dd':s.bg+'66'};color:${s.color};font-family:DM Mono,monospace;font-size:10px;${canDo?'':'opacity:.35'}">
+      <span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${s.color};margin-right:7px"></span><strong>${s.name}</strong>${isA?' ✓':''}${canDo?'':' 🚫'}${clop?' ⚠️':''}</span>
+      <span style="font-size:8px;opacity:.8">${s.time} · ${s.hrs}h</span>
+    </button>`;
+  });
+  rows.push(`<button onclick="pickS('o')" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;border-radius:6px;cursor:pointer;border:2px solid ${cur==='o'?'var(--off-t)':'var(--border)'};background:${cur==='o'?'var(--off)':'transparent'};color:var(--off-t);font-family:DM Mono,monospace;font-size:10px"><span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--off-t);margin-right:7px"></span><strong>${T.off}</strong>${cur==='o'?' ✓':''}</span><span style="font-size:8px;opacity:.6">${T.restDay}</span></button>`);
+  rows.push(`<button onclick="pickS('bh')" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:8px 11px;border-radius:6px;cursor:pointer;border:2px solid ${cur==='bh'?'var(--bh-t)':'var(--border)'};background:${cur==='bh'?'var(--bh)':'transparent'};color:var(--bh-t);font-family:DM Mono,monospace;font-size:10px"><span><span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--bh-t);margin-right:7px"></span><strong>${T.bankHol}</strong>${cur==='bh'?' ✓':''}</span><span style="font-size:8px;opacity:.6">${T.bhPay}</span></button>`);
+  g.innerHTML=rows.join('');
+  // custom time
+  if(cur&&typeof cur==='object'){document.getElementById('smStart').value=cur.start||'14:00';document.getElementById('smEnd').value=cur.end||'16:00';}
+  else{document.getElementById('smStart').value='14:00';document.getElementById('smEnd').value='16:00';}
+  updateSmDur();
+  // swap section
+  smSwapSel={di,eid:null};renderSmSwapSection();
+  document.getElementById('smOv').classList.add('on');
+}
+// open SM from day header click (pick employee first)
+function openSM_day(di){
+  // just open a quick emp picker
+  smTgt={eid:null,di};
+  const dates=wkDates();
+  document.getElementById('smT').textContent=`${DAYS[di]}, ${dates[di].getDate()} ${dates[di].toLocaleString(T.locale,{month:'long'})}`;
+  document.getElementById('smS').textContent='Select employee below to assign a shift';
+  document.getElementById('smG').innerHTML=emps.map((e,idx)=>`<button onclick="openSM(${e.id},${di})" style="display:flex;align-items:center;gap:8px;width:100%;padding:7px 11px;border-radius:6px;cursor:pointer;border:1px solid var(--border);background:var(--bg);color:${ec(idx)};font-family:DM Mono,monospace;font-size:10px"><span style="font-weight:500">${e.name}</span><span style="font-size:8px;color:var(--muted);margin-left:auto">${shiftLbl(getC(e.id,di))}</span></button>`).join('');
+  document.getElementById('smSwapDays').innerHTML='';
+  document.getElementById('smSwapEmps').innerHTML='';
+  document.getElementById('smSwapBtn').style.display='none';
+  document.getElementById('smStart').value='14:00';document.getElementById('smEnd').value='16:00';updateSmDur();
+  document.getElementById('smOv').classList.add('on');
+}
+function pickS(v){if(!smTgt||!smTgt.eid)return;setC(smTgt.eid,smTgt.di,v);closeSM();renderTable();renderSum();renderPayroll();saveData();}
+function pickCustom(){
+  if(!smTgt||!smTgt.eid)return;
+  const s=document.getElementById('smStart').value,e2=document.getElementById('smEnd').value;
+  if(!s||!e2){toast('Enter start and end!');return;}
+  const[sh,sm]=s.split(':').map(Number),[eh,em]=e2.split(':').map(Number);
+  let mins=(eh*60+em)-(sh*60+sm);if(mins<=0)mins+=1440;
+  const hrs=Math.round(mins/60*10)/10;
+  setC(smTgt.eid,smTgt.di,{start:s,end:e2,hrs,label:`${s}–${e2}`});
+  closeSM();renderTable();renderSum();renderPayroll();saveData();toast(T.toastCustom);
+}
+function updateSmDur(){
+  const s=document.getElementById('smStart').value,e=document.getElementById('smEnd').value;
+  if(!s||!e){document.getElementById('smDur').textContent='—';return;}
+  const[sh,sm]=s.split(':').map(Number),[eh,em]=e.split(':').map(Number);
+  let mins=(eh*60+em)-(sh*60+sm);if(mins<=0)mins+=1440;
+  document.getElementById('smDur').textContent=Math.round(mins/60*10)/10+'h';
+}
+function closeSM(){document.getElementById('smOv').classList.remove('on');smTgt=null;}
+
+// SWAP inside modal
+function renderSmSwapSection(){
+  if(!smTgt||!smTgt.eid)return;
+  const dates=wkDates();
+  // day buttons
+  document.getElementById('smSwapDays').innerHTML=DAYS.map((d,i)=>{
+    const sel=smSwapSel.di===i;
+    return`<button onclick="smSwapSelDay(${i})" style="padding:3px 6px;border-radius:4px;cursor:pointer;border:1px solid ${sel?'var(--accent3)':'var(--border)'};background:${sel?'var(--accent3)22':'transparent'};color:${sel?'var(--accent3)':'var(--muted)'};font-family:DM Mono,monospace;font-size:8px;text-align:center;min-width:30px"><div>${d}</div><div style="font-size:7px">${dates[i].getDate()}</div></button>`;
+  }).join('');
+  renderSmSwapEmps();
+}
+function smSwapSelDay(di){smSwapSel.di=di;smSwapSel.eid=null;renderSmSwapSection();}
+function renderSmSwapEmps(){
+  if(!smTgt||!smTgt.eid)return;
+  const di=smSwapSel.di;const v1=getC(smTgt.eid,smTgt.di);
+  document.getElementById('smSwapEmps').innerHTML=emps.filter(e=>e.id!==smTgt.eid).map((e,idx)=>{
+    const v2=getC(e.id,di);const sel=smSwapSel.eid===e.id;const col=ec(emps.indexOf(e));
+    return`<button onclick="smSwapSelEmp(${e.id})" style="display:flex;align-items:center;justify-content:space-between;padding:6px 9px;border-radius:5px;cursor:pointer;width:100%;border:1px solid ${sel?col:'var(--border)'};background:${sel?col+'22':'var(--bg)'};font-family:DM Mono,monospace;font-size:9px;transition:all .12s">
+      <span style="color:${col};font-weight:${sel?600:400}">${e.name}</span>
+      <span style="font-size:8px;color:var(--muted);background:var(--surface);padding:1px 5px;border-radius:3px">${shiftLbl(v2)}</span>
+    </button>`;
+  }).join('');
+  const btn=document.getElementById('smSwapBtn');
+  if(smSwapSel.eid){
+    const e2=emps.find(e=>e.id===smSwapSel.eid);
+    const v2=getC(smSwapSel.eid,smSwapSel.di);
+    btn.style.display='block';
+    btn.textContent=`🔄 ${shiftLbl(v1)} ⇄ ${e2.name} ${shiftLbl(v2)}`;
+  } else btn.style.display='none';
+}
+function smSwapSelEmp(eid){smSwapSel.eid=eid;renderSmSwapEmps();}
+function doModalSwap(){
+  if(!smTgt||!smTgt.eid||!smSwapSel.eid||smSwapSel.di===null){toast('Select employee & day!');return;}
+  const v1=getC(smTgt.eid,smTgt.di),v2=getC(smSwapSel.eid,smSwapSel.di);
+  setC(smTgt.eid,smTgt.di,v2);setC(smSwapSel.eid,smSwapSel.di,v1);
+  closeSM();renderAll();toast(T.toastSwapped);
+}
+
+// ── SWAP MODAL (standalone) ────────────────────────────────────────────────────
+function openSwapModal(){
+  swModalSel={emp1:null,di1:null,emp2:null,di2:null};
+  renderSwSide(1);renderSwSide(2);updateSwPreview();
+  document.getElementById('swapOv').classList.add('on');
+}
+function closeSwapModal(){document.getElementById('swapOv').classList.remove('on');}
+function renderSwSide(n){
+  const selEmp=swModalSel['emp'+n],selDi=swModalSel['di'+n];
+  const ac=n===1?'var(--accent4)':'var(--accent3)';
+  const dates=wkDates();
+  document.getElementById('sw'+n+'Emps').innerHTML=emps.map((e,idx)=>{
+    const sel=selEmp===e.id;const col=ec(idx);
+    return`<button onclick="swSelEmp(${n},${e.id})" style="display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:5px;cursor:pointer;width:100%;border:1px solid ${sel?col:'var(--border)'};background:${sel?col+'22':'var(--bg)'};font-family:DM Mono,monospace;font-size:9px;transition:all .12s">
+      <span style="width:7px;height:7px;border-radius:50%;background:${col};flex-shrink:0"></span>
+      <span style="color:${col};font-weight:${sel?600:400}">${e.name}</span>
+    </button>`;
+  }).join('');
+  const dayDiv=document.getElementById('sw'+n+'Days');
+  if(!selEmp){dayDiv.innerHTML=`<span style="font-size:8px;color:var(--muted)">Select employee first</span>`;return;}
+  dayDiv.innerHTML=dates.map((d,di)=>{
+    const v=getC(selEmp,di);const sel=selDi===di;const dstr=ds(d);
+    const lbl=isLv(selEmp,dstr)?'LV':shiftLbl(v);
+    return`<button onclick="swSelDay(${n},${di})" style="padding:3px 5px;border-radius:4px;cursor:pointer;border:1px solid ${sel?ac:'var(--border)'};background:${sel?ac+'22':'transparent'};color:${sel?ac:'var(--muted)'};font-family:DM Mono,monospace;font-size:8px;text-align:center;min-width:30px"><div>${DAYS[di]}</div><div style="font-size:7px">${lbl}</div></button>`;
+  }).join('');
+}
+function swSelEmp(n,eid){swModalSel['emp'+n]=eid;swModalSel['di'+n]=null;renderSwSide(n);updateSwPreview();}
+function swSelDay(n,di){swModalSel['di'+n]=di;renderSwSide(n);updateSwPreview();}
+function updateSwPreview(){
+  const{emp1,di1,emp2,di2}=swModalSel;const el=document.getElementById('swPreview');
+  if(!emp1||!emp2||di1===null||di2===null){
+    const missing=[];
+    if(!emp1)missing.push('Emp 1');else if(di1===null)missing.push('Day for Emp 1');
+    if(!emp2)missing.push('Emp 2');else if(di2===null)missing.push('Day for Emp 2');
+    el.innerHTML=`<span style="color:var(--muted);font-size:9px">Select: ${missing.join(' · ')}</span>`;return;
+  }
+  const e1=emps.find(e=>e.id===emp1),e2=emps.find(e=>e.id===emp2);
+  const v1=getC(emp1,di1),v2=getC(emp2,di2);
+  const c1=ec(emps.indexOf(e1)),c2=ec(emps.indexOf(e2));
+  el.innerHTML=`<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">
+    <span style="color:${c1};font-weight:600">${e1.name}</span><span style="color:var(--muted);font-size:8px">${DAYS[di1]}</span>
+    <span style="background:var(--surface);padding:2px 6px;border-radius:3px;font-size:9px">${shiftLbl(v1)}</span>
+    <span style="color:var(--accent);font-size:15px">⇄</span>
+    <span style="color:${c2};font-weight:600">${e2.name}</span><span style="color:var(--muted);font-size:8px">${DAYS[di2]}</span>
+    <span style="background:var(--surface);padding:2px 6px;border-radius:3px;font-size:9px">${shiftLbl(v2)}</span>
+  </div>`;
+}
+function confirmModalSwap(){
+  const{emp1,di1,emp2,di2}=swModalSel;
+  if(!emp1||!emp2||di1===null||di2===null){toast('Complete your selection!');return;}
+  const v1=getC(emp1,di1),v2=getC(emp2,di2);
+  setC(emp1,di1,v2);setC(emp2,di2,v1);
+  closeSwapModal();renderAll();toast(T.toastSwapped);
+}
+
+// ── AUTO SCHEDULE ─────────────────────────────────────────────────────────────
+function autoSched(){
+  const k=wkKey();sched[k]={};const dates=wkDates();
+  emps.forEach(e=>dates.forEach((d,di)=>{if(isLv(e.id,ds(d)))setC(e.id,di,'lv');}));
+  const workDays={};
+  emps.forEach(e=>{
+    const blocked=new Set();
+    dates.forEach((d,di)=>{if(isLv(e.id,ds(d)))blocked.add(di);if((e.nodays||[]).includes(di))blocked.add(di);});
+    // use workdays if set (contract), else pick 5 random available days
+    if(e.workdays&&e.workdays.length){
+      // use fixed workdays from contract
+      workDays[e.id]=new Set(e.workdays.filter(di=>!blocked.has(di)));
+    } else {
+      const avail=[0,1,2,3,4,5,6].filter(di=>!blocked.has(di));
+      const targetDays=e.contract==='parttime'?3:e.contract==='weekends'?2:5;
+      const sh=[...avail].sort(()=>Math.random()-.5);
+      workDays[e.id]=new Set(sh.slice(0,targetDays));
+    }
+  });
+  const wH={};emps.forEach(e=>wH[e.id]=0);
+  function canWork(e,di,sid){
+    if(!workDays[e.id].has(di))return false;
+    if(getC(e.id,di))return false;
+    if(!e.avail.includes(sid))return false;
+    const s=getShift(sid);if(!s)return false;
+    if((e.maxHrs||999)<wH[e.id]+s.hrs-s.hrs*.4)return false;
+    // check per-day max
+    const curCount=emps.filter(x=>getC(x.id,di)===sid).length;
+    const dayMaxVal=s.dayMax?s.dayMax[di]:s.max;
+    if(dayMaxVal!=null&&curCount>=dayMaxVal)return false;
+    if(di>0){const pv=getC(e.id,di-1);const ps=pv?getShift(pv):null;if(ps&&(ps.noFollow||[]).includes(sid))return false;}
+    return true;
+  }
+  function byNeed(arr){
+    return[...arr].sort((a,b)=>{
+      const aT=((a.minHrs||35)+(a.maxHrs||40))/2,bT=((b.minHrs||35)+(b.maxHrs||40))/2;
+      return(bT-wH[b.id])-(aT-wH[a.id]);
+    });
+  }
+  for(let di=0;di<7;di++){
+    shiftTypes.forEach(s=>{
+      const dayMinVal=(s.dayMin&&s.dayMin[di]!=null)?s.dayMin[di]:s.min;
+      const dayMaxVal=(s.dayMax&&s.dayMax[di]!=null)?s.dayMax[di]:(s.max||99);
+      let need=dayMinVal; let assigned=0;
+      // If manager required, assign a manager first
+      if(s.managerRequired){
+        const mgr=byNeed(emps).find(e=>e.isManager&&canWork(e,di,s.id));
+        if(mgr){setC(mgr.id,di,s.id);wH[mgr.id]+=s.hrs;need--;assigned++;}
+      }
+      byNeed(emps).filter(e=>canWork(e,di,s.id)).forEach(e=>{
+        if(assigned>=dayMaxVal||need<=0)return;
+        setC(e.id,di,s.id);wH[e.id]+=s.hrs;need--;assigned++;
+      });
+    });
+    emps.filter(e=>workDays[e.id].has(di)&&!getC(e.id,di)).sort((a,b)=>{
+      const aT=((a.minHrs||35)+(a.maxHrs||40))/2,bT=((b.minHrs||35)+(b.maxHrs||40))/2;
+      return(bT-wH[b.id])-(aT-wH[a.id]);
+    }).forEach(e=>{
+      const maxH=e.maxHrs||999;
+      const pick=shiftTypes.find(s=>e.avail.includes(s.id)&&wH[e.id]+s.hrs<=maxH+s.hrs*.4&&canWork(e,di,s.id));
+      if(pick){setC(e.id,di,pick.id);wH[e.id]+=pick.hrs;}
+    });
+    emps.forEach(e=>{if(!getC(e.id,di))setC(e.id,di,'o');});
+  }
+  renderAll();toast(T.toastAuto);
+}
+
+function copyPrevWeek(){
+  const prevKey=wkKey(wOff-1);const curKey=wkKey();
+  if(!sched[prevKey]||!Object.keys(sched[prevKey]).length){toast(T.toastNoPrev);return;}
+  if(!confirm(T.confirmCopy))return;
+  const dates=wkDates();sched[curKey]={};
+  Object.entries(sched[prevKey]).forEach(([eid,days])=>{
+    sched[curKey][eid]={};
+    Object.entries(days).forEach(([di,val])=>{
+      const dstr=ds(dates[parseInt(di)]);
+      sched[curKey][eid][di]=isLv(parseInt(eid),dstr)?'lv':val==='lv'?null:val;
+    });
+  });
+  renderAll();toast(T.toastCopied);
+}
+function clrWeek(){if(confirm(T.confirmClear)){const k=wkKey();sched[k]={};renderAll();}}
+function chWeek(d){wOff+=d;renderAll();}
+function swTab(n,btn){
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  btn.classList.add('on');document.getElementById('tc-'+n).classList.add('on');
+}
+
+// ── SHARE ─────────────────────────────────────────────────────────────────────
+function openShare(){
+  const dates=wkDates();const f=x=>`${x.getDate()} ${x.toLocaleString(T.locale,{month:'short'})}`;
+  document.getElementById('shareWeekLbl').textContent=`${f(dates[0])} – ${f(dates[6])} ${dates[0].getFullYear()}`;
+  document.getElementById('shareOv').classList.add('on');
+}
+function closeShare(){document.getElementById('shareOv').classList.remove('on');}
+function buildShareHTML(){
+  const incH=document.getElementById('shareHours').checked;
+  const incS=document.getElementById('shareSummary').checked;
+  const incP=document.getElementById('sharePayroll').checked;
+  const dates=wkDates();const f=x=>`${x.getDate()} ${x.toLocaleString(T.locale,{month:'short'})}`;
+  const weekLbl=`${f(dates[0])} – ${f(dates[6])} ${dates[0].getFullYear()}`;
+  let rows='';
+  emps.forEach(e=>{
+    let cells='';dates.forEach((d,di)=>{
+      const v=getC(e.id,di);let lbl='OFF',bg='#f5f5f5',col='#999';
+      if(v==='lv'){lbl='LEAVE';bg='#ffe0e0';col='#c0392b';}
+      else if(v==='bh'){lbl='BH';bg='#fff9e0';col='#8a7000';}
+      else if(typeof v==='object'){lbl=v.label;bg='#e0f0ff';col='#1a5a9a';}
+      else if(v&&getShift(v)){const s=getShift(v);lbl=s.name;bg=s.bg;col=s.color;}
+      cells+=`<td style="padding:5px 3px;text-align:center;font-size:9px;background:${bg};color:${col};border:1px solid #ddd;font-weight:600">${lbl}</td>`;
+    });
+    const hrs=calcWeekHrs(e.id);
+    const hrsCell=incH?`<td style="padding:5px 7px;text-align:center;font-size:10px;font-weight:700;background:#f0f0f0;border:1px solid #ddd">${hrs}h</td>`:'';
+    rows+=`<tr><td style="padding:5px 9px;font-size:10px;background:#f8f8f8;border:1px solid #ddd;white-space:nowrap"><strong>${e.name}</strong><br><span style="font-size:8px;color:#888">${e.role||''}</span></td>${cells}${hrsCell}</tr>`;
+  });
+  let sumRows='';
+  if(incS){shiftTypes.forEach(s=>{
+    let cells=dates.map((_,di)=>{const cnt=emps.filter(e=>getC(e.id,di)===s.id).length;return`<td style="padding:4px 3px;text-align:center;font-size:10px;font-weight:600;color:${cnt>=s.min?'#27ae60':'#e74c3c'};border:1px solid #ddd">${cnt}</td>`;}).join('');
+    sumRows+=`<tr><td style="padding:4px 9px;font-size:8px;color:#888;background:#f8f8f8;border:1px solid #ddd">${s.name} (min ${s.min})</td>${cells}${incH?'<td style="border:1px solid #ddd"></td>':''}</tr>`;
+  });}
+  const dayHdrs=dates.map((d,i)=>`<th style="padding:6px 4px;text-align:center;font-size:9px;background:#f0f0f0;border:1px solid #ddd">${DAYS[i]}<br><span style="font-size:10px">${d.getDate()}</span></th>`).join('');
+  const hrsHdr=incH?'<th style="padding:6px 5px;text-align:center;font-size:9px;background:#f0f0f0;border:1px solid #ddd">Hrs</th>':'';
+  let payHTML='';
+  if(incP){
+    const tH=Math.round(emps.reduce((a,e)=>a+calcWeekHrs(e.id),0)*10)/10;
+    const tP=emps.reduce((a,e)=>a+(e.rate?calcWeekHrs(e.id)*e.rate:0),0);
+    payHTML=`<h3 style="font-family:sans-serif;font-size:12px;margin:16px 0 7px">💰 Payroll</h3><table style="border-collapse:collapse;width:100%;font-family:monospace"><tr style="background:#f0f0f0"><th style="padding:5px 9px;text-align:left;font-size:9px;border:1px solid #ddd">Employee</th><th style="padding:5px 9px;font-size:9px;border:1px solid #ddd">Hours</th><th style="padding:5px 9px;font-size:9px;border:1px solid #ddd">Rate</th><th style="padding:5px 9px;font-size:9px;border:1px solid #ddd">Pay</th></tr>${emps.map(e=>{const w=calcWeekHrs(e.id);return`<tr><td style="padding:4px 9px;font-size:9px;border:1px solid #ddd">${e.name}</td><td style="padding:4px 9px;text-align:center;font-size:9px;border:1px solid #ddd">${w}h</td><td style="padding:4px 9px;text-align:center;font-size:9px;border:1px solid #ddd">${e.rate?'£'+e.rate:'—'}</td><td style="padding:4px 9px;text-align:center;font-size:9px;font-weight:600;border:1px solid #ddd">${e.rate?'£'+(w*e.rate).toFixed(2):'—'}</td></tr>`;}).join('')}<tr style="background:#f0f0f0;font-weight:700"><td style="padding:5px 9px;font-size:10px;border:1px solid #ddd">TOTAL</td><td style="padding:5px 9px;text-align:center;border:1px solid #ddd">${tH}h</td><td style="border:1px solid #ddd"></td><td style="padding:5px 9px;text-align:center;border:1px solid #ddd">${tP?'£'+tP.toFixed(2):'—'}</td></tr></table>`;
+  }
+  return`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Rota – ${weekLbl}</title><style>body{font-family:monospace;padding:18px;background:#fff;color:#111}@media print{@page{margin:1cm}}</style></head><body>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;border-bottom:2px solid #111;padding-bottom:9px">
+    <div><div style="font-size:18px;font-weight:800">shift<span style="color:#00c97a">.</span>plan</div><div style="font-size:9px;color:#888;margin-top:2px">Weekly Rota</div></div>
+    <div style="text-align:right"><div style="font-size:13px;font-weight:600">${weekLbl}</div><div style="font-size:9px;color:#888">Generated ${new Date().toLocaleDateString(T.locale)}</div></div>
+  </div>
+  <table style="border-collapse:collapse;width:100%;font-family:monospace"><thead><tr><th style="padding:6px 9px;text-align:left;font-size:9px;background:#f0f0f0;border:1px solid #ddd;width:120px">Employee</th>${dayHdrs}${hrsHdr}</tr></thead><tbody>${rows}${sumRows}</tbody></table>
+  ${payHTML}</body></html>`;
+}
+function sharePDF(){const h=buildShareHTML();const w=window.open('','_blank');w.document.write(h);w.document.close();w.focus();setTimeout(()=>w.print(),400);closeShare();}
+function shareTab(){const h=buildShareHTML();const b=new Blob([h],{type:'text/html'});window.open(URL.createObjectURL(b),'_blank');closeShare();}
+
+// ── EXCEL EXPORT ──────────────────────────────────────────────────────────────
+function exportExcel(){
+  const dates=wkDates();const dayHdrs=DAYS.map((d,i)=>`${d} ${dates[i].getDate()}`);
+  const rows=[['Employee','Role',...dayHdrs,'Total Hours','Min-Max','Est. Pay'].join(',')];
+  emps.forEach(e=>{
+    const cells=dates.map((_,di)=>{const v=getC(e.id,di);if(!v||v==='o')return'OFF';if(v==='lv')return'LEAVE';if(v==='bh')return'BH';if(typeof v==='object')return v.label;const s=getShift(v);return s?s.name:v;});
+    const hrs=calcWeekHrs(e.id);const pay=e.rate?'£'+(hrs*e.rate).toFixed(2):'';
+    rows.push([`"${e.name}"`,`"${e.role||''}"`, ...cells.map(c=>`"${c}"`),hrs,`"${e.minHrs||''}–${e.maxHrs||''}"`,pay].join(','));
+  });
+  rows.push([]);rows.push(['SUMMARY','', ...DAYS,'','',''].join(','));
+  shiftTypes.forEach(s=>{const cnts=dates.map((_,di)=>emps.filter(e=>getC(e.id,di)===s.id).length);rows.push([`"${s.name} (min ${s.min})"`,'',...cnts,'','',''].join(','));});
+  const tH=Math.round(emps.reduce((a,e)=>a+calcWeekHrs(e.id),0)*10)/10;
+  const tP=emps.reduce((a,e)=>a+(e.rate?calcWeekHrs(e.id)*e.rate:0),0);
+  rows.push([]);rows.push(['"TOTAL"','','','','','','','',tH,'',tP?'£'+tP.toFixed(2):''].join(','));
+  const blob=new Blob(['\uFEFF'+rows.join('\n')],{type:'text/csv;charset=utf-8'});
+  const today=new Date().toISOString().slice(0,10);const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`shift-plan-${today}.csv`;a.click();URL.revokeObjectURL(url);
+  toast(T.toastExcel);
+}
+
+// ── PERSIST ───────────────────────────────────────────────────────────────────
+const SK='shiftplanner_v1';
+function getDataObj(){
+  return{emps,shiftTypes,nid,stNextId,lang,
+    sched:Object.fromEntries(Object.entries(sched).map(([w,em])=>[w,Object.fromEntries(Object.entries(em).map(([eid,days])=>[eid,Object.fromEntries(Object.entries(days))]))])),
+    leaves:Object.fromEntries(Object.entries(leaves).map(([eid,set])=>[eid,[...set]])),
+  };
+}
+function saveData(){
+  try{localStorage.setItem(SK,JSON.stringify(getDataObj()));}catch(e){}
+}
+function loadData(){
+  try{
+    const raw=localStorage.getItem(SK);if(!raw)return false;
+    const d=JSON.parse(raw);
+    if(d.emps)emps=d.emps;if(d.shiftTypes)shiftTypes=d.shiftTypes;
+    if(d.nid)nid=d.nid;if(d.stNextId)stNextId=d.stNextId;
+    if(d.lang){lang=d.lang;T=LANGS[lang]||LANGS.en;DAYS=T.days;}
+    if(d.sched)sched=d.sched;
+    if(d.leaves){leaves={};Object.entries(d.leaves).forEach(([eid,arr])=>{leaves[eid]=new Set(arr);});}
+    return true;
+  }catch(e){return false;}
+}
+async function exportData(){
+  const today=new Date().toISOString().slice(0,10);
+  const blob=new Blob([JSON.stringify(getDataObj(),null,2)],{type:'application/json'});
+  if(window.showSaveFilePicker){
+    try{const h=await window.showSaveFilePicker({suggestedName:`shift-plan-${today}.json`,types:[{description:'Shift Plan',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(blob);await w.close();toast(T.toastSaved);return;}
+    catch(e){if(e.name==='AbortError')return;}
+  }
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`shift-plan-${today}.json`;a.click();URL.revokeObjectURL(url);toast(T.toastSaved);
+}
+function clearAllData(){if(!confirm((T||LANGS.en).confirmReset))return;localStorage.removeItem(SK);location.reload();}
+
+// ── ONBOARDING ────────────────────────────────────────────────────────────────
+function showOnboarding(){
+  // Rebuild onboarding steps in current language
+  const steps=T.obSteps;
+  const stepsHTML=steps.map(s=>`<div style="background:var(--bg);border:1px solid var(--border);border-radius:7px;padding:9px 11px"><div style="font-size:11px;font-weight:600;margin-bottom:2px">${s.icon} ${s.t}</div><div style="font-size:9px;color:var(--muted)">${s.s}</div></div>`).join('');
+  const ob=document.getElementById('obOv');
+  const inner=ob.querySelector('.modal');
+  inner.innerHTML=`<div style="text-align:center;margin-bottom:14px"><div style="font-family:Syne,sans-serif;font-size:22px;font-weight:800">shift<span style="color:var(--accent)">.</span>plan</div><div style="font-size:9px;color:var(--muted);margin-top:3px">${T.obTitle}</div></div><div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px">${stepsHTML}</div><button class="modal-save" onclick="closeOB()">${T.obGo}</button>`;
+  ob.classList.add('on');
+}
+function closeOB(){document.getElementById('obOv').classList.remove('on');localStorage.setItem('sp_ob','1');}
+
+// ── TOAST ─────────────────────────────────────────────────────────────────────
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),2200);}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+const firstVisit=!localStorage.getItem('sp_ob')&&!localStorage.getItem(SK);
+loadData();
+document.querySelectorAll('.lang-btn').forEach(b=>b.classList.remove('active'));
+document.getElementById('lang-'+lang).classList.add('active');
+T.calDays.forEach((d,i)=>{const el=document.getElementById('cdh'+i);if(el)el.textContent=d;});
+applyStaticT();
+renderAll();
+if(firstVisit)setTimeout(showOnboarding,300);
+
+document.getElementById('lsel').addEventListener('change',renderCal);
+// Mobile nav
+function checkMobile(){
+  const mob=window.innerWidth<=768;
+  const nav=document.getElementById('mobileNav');
+  const wn=document.getElementById('mobWeekNav');
+  if(nav)nav.style.display=mob?'flex':'none';
+  if(wn)wn.style.display=mob?'flex':'none';
+  if(mob){
+    document.body.style.paddingBottom='70px';
+    document.body.style.paddingTop='36px';
+    // update second week label
+    const w2=document.getElementById('wlbl2');
+    const w1=document.getElementById('wlbl');
+    if(w2&&w1)w2.textContent=w1.textContent;
+  } else {
+    document.body.style.paddingBottom='';
+    document.body.style.paddingTop='';
+  }
+}
+
+function mobSheet(tab){
+  // Clone sidebar content into sheet
+  const inner=document.getElementById('mobSheetContent');
+  // activate the tab first
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('.tc').forEach(t=>t.classList.remove('on'));
+  const tabEl=document.getElementById('tab-'+tab);
+  const tcEl=document.getElementById('tc-'+tab);
+  if(tabEl)tabEl.classList.add('on');
+  if(tcEl)tcEl.classList.add('on');
+  // copy HTML
+  inner.innerHTML='';
+  const tabs=document.querySelector('.tabs').cloneNode(true);
+  // re-wire tab buttons in clone
+  tabs.querySelectorAll('.tab').forEach(b=>{
+    const id=b.id.replace('tab-','');
+    b.onclick=()=>{
+      tabs.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+      b.classList.add('on');
+      inner.querySelectorAll('.tc').forEach(x=>x.classList.remove('on'));
+      const tc=inner.querySelector('#mob-tc-'+id);
+      if(tc)tc.classList.add('on');
+    };
+    if(b.id==='tab-'+tab)b.classList.add('on'); else b.classList.remove('on');
+  });
+  inner.appendChild(tabs);
+  ['employees','shifts','leave'].forEach(t=>{
+    const orig=document.getElementById('tc-'+t);
+    if(!orig)return;
+    const clone=orig.cloneNode(true);
+    clone.id='mob-tc-'+t;
+    clone.style.maxHeight='55vh';
+    clone.style.display= t===tab?'flex':'none';
+    // re-wire buttons in clone
+    clone.querySelectorAll('[onclick]').forEach(el=>{
+      const oc=el.getAttribute('onclick');
+      el.setAttribute('onclick', oc);
+    });
+    inner.appendChild(clone);
+  });
+  document.getElementById('mobSheetOv').style.display='block';
+}
+
+function closeMobSheet(){
+  document.getElementById('mobSheetOv').style.display='none';
+  renderAll();
+}
+
+checkMobile();
+window.addEventListener('resize',checkMobile);
+document.getElementById('smStart').addEventListener('input',updateSmDur);
+document.getElementById('smEnd').addEventListener('input',updateSmDur);
+document.addEventListener('click',e=>{if(!e.target.closest('#ctxMenu'))closeCtx();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCtx();cancelSwapMode();closeSM();closeEM();}});
+</script>
+</body>
+</html>
